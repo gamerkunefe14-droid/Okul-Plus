@@ -1136,7 +1136,11 @@ if(post.interactiveTestCode) {
 const qTitle = String(post.interactiveTestTitle || 'İnteraktif Test').replace(/[<>&"']/g, '');
 const qSubject = String(post.interactiveTestSubject || 'Belirtilmedi').replace(/[<>&"']/g, '');
 const qCount = Number(post.interactiveTestQuestionCount || 0);
-mediaHtml += `<div class="os-interactive-test-card" style="margin-top:12px;padding:13px;border-radius:13px;background:#6c5ce712;border:1px solid #6c5ce735"><b style="display:block;font-size:16px"> ${qTitle}</b><small style="color:#777">Ders: ${qSubject}${qCount ? ` · ${qCount} soru` : ''}</small><button class="os-quiz-launch" onclick="InteractiveQuiz.start('${post.interactiveTestCode}')">▶ Testi Başlat</button></div>`;
+const qOwner = String(post.interactiveTestOwner || '').replace(/[<>&"']/g, '');
+const qAttr = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qDesc = String(post.text || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+const qCodeAttr = String(post.interactiveTestCode || '').replace(/[^A-Za-z0-9_-]/g, '');
+mediaHtml += `<div class="os-interactive-test-card" style="margin-top:12px;padding:13px;border-radius:13px;background:#6c5ce712;border:1px solid #6c5ce735"><b style="display:block;font-size:16px"> ${qTitle}</b><small style="color:#777">Ders: ${qSubject}${qCount ? ` · ${qCount} soru` : ''}</small><button class="os-quiz-launch" onclick="InteractiveQuiz.start('${qCodeAttr}')">▶ Testi Başlat</button>${qOwner ? `<div class="os-repost-credit">Asıl yayınlayan: <b>@${qOwner}</b> <span class="os-repost-badge">Yeniden paylaşıldı</span></div>` : ''}<button class="os-lib-add" data-code="${qCodeAttr}" data-title="${qAttr(post.interactiveTestTitle || 'İnteraktif Test')}" data-subject="${qAttr(post.interactiveTestSubject || '')}" data-desc="${qAttr(qDesc)}" data-owner="${qAttr(qOwner || post.sender || '')}" data-count="${qCount}" onclick="app.addToLibraryFromButton(this)"><i class="fas fa-bookmark"></i> Kütüphaneme ekle</button></div>`;
 }
 
 const lowerName = this.currentUser.username.toLowerCase();
@@ -5516,12 +5520,12 @@ app.showExternalLinkWarning = function(url) {
   card.innerHTML =
     '<div style="text-align:center;" class="leave-pop">' +
       '<div class="leave-shield"><i class="fas fa-shield-alt"></i></div>' +
-      '<h3 style="margin-top:10px; margin-bottom:6px; color:#ff9f43;">Okulumuz OS\u0027den ayrılıyorsunuz</h3>' +
+      '<h3 style="margin-top:10px; margin-bottom:6px; color:#ff9f43;">Okul NET\u0027den ayrılıyorsunuz</h3>' +
       '<p style="font-size:13px; color:#555; line-height:1.5; margin-bottom:8px;">Aşağıdaki siteye yönlendiriliyorsunuz:</p>' +
       '<div style="background:rgba(0,0,0,0.05); border-radius:8px; padding:10px; font-size:13px; color:#2980b9; word-break:break-all; margin-bottom:12px;">' + safe + '</div>' +
       '<button class="btn-main" onclick="app.goToExternalSite()" style="margin-bottom:8px;"><i class="fas fa-external-link-alt"></i> Siteye Git</button>' +
-      '<button class="btn-danger" style="background:#888; margin-bottom:10px;" onclick="app.cancelExternalNav()">Okulumuz OS uygulamasına geri dön</button>' +
-      '<p style="font-size:10px; color:#aaa; line-height:1.4;">Uygulama içinde gördüğünüz linklere sadece kaynağı güvenilir ise gidiniz. Okulumuz OS herhangi bir sorumluluk kabul etmez.</p>' +
+      '<button class="btn-danger" style="background:#888; margin-bottom:10px;" onclick="app.cancelExternalNav()">Okul NET uygulamasına geri dön</button>' +
+      '<p style="font-size:10px; color:#aaa; line-height:1.4;">Uygulama içinde gördüğünüz linklere sadece kaynağı güvenilir ise gidiniz. Okul NET herhangi bir sorumluluk kabul etmez.</p>' +
     '</div>';
 };
 
@@ -5718,7 +5722,7 @@ const __channelDb = getFirestore();
    main.innerHTML='<h3>Mesajlar</h3><div id="msg-inbox-list" style="margin-top:10px;"></div>';
    const cont=document.getElementById('msg-inbox-list');
    const rows=[
-    {icon:'fa-shield-alt',color:'#5b6ee1',title:'Sistem',sub:'Okulumuz OS sistem bildirimleri',action:"app.openReadOnlyChannel('system')",special:true},
+    {icon:'fa-shield-alt',color:'#5b6ee1',title:'Sistem',sub:'Okul NET sistem bildirimleri',action:"app.openReadOnlyChannel('system')",special:true},
     {icon:'fa-school',color:'#20a779',title:String(this.currentUser.school||'Okul'),sub:'Okul yönetiminizden gelen mesajlar',action:"app.openReadOnlyChannel('school')",special:true},
     {icon:'fa-users',color:'#ff9f43',title:'Sınıfımız',sub:String(this.currentUser.school||'')+' &mdash; '+this.currentUser.grade+'/'+this.currentUser.section,action:'app.openClassGroupChat()',special:false}
    ];
@@ -6002,7 +6006,7 @@ const __scheduleMainDb=getFirestore();
  function install(){if(!window.app||!app.renderHome||app.__scheduleCodeInstalled)return false;app.__scheduleCodeInstalled=true;app._scheduleDayPos=0;
   const oldHome=app.renderHome;app.renderHome=function(){let r=oldHome.apply(this,arguments);setTimeout(()=>{let grid=document.querySelector('#main-content .home-menu-grid');if(grid&&!document.getElementById('os-schedule-menu-btn')){let b=document.createElement('div');b.id='os-schedule-menu-btn';b.className='home-menu-btn';b.innerHTML='<i class="fas fa-calendar-alt"></i><span>Ders Programı</span>';b.onclick=()=>app.openSchedulePage();grid.appendChild(b)}},0);return r};
   app.openSchedulePage=async function(){let main=document.getElementById('main-content');main.innerHTML='<h3><i class="fas fa-calendar-alt"></i> Ders Programı</h3><div id="os-schedule-area" class="os-schedule-card"><div class="os-schedule-empty"><i class="fas fa-circle-notch fa-spin"></i> Program aranıyor...</div></div>';let area=document.getElementById('os-schedule-area');try{let s=await getDocs(collection(__scheduleMainDb,'schedule_uploads')),arr=[];s.forEach(d=>{let x=d.data();if(x.published===true&&matches(x,this.currentUser))arr.push({id:d.id,...x})});arr.sort((a,b)=>(b.publishedAt?.toMillis?.()||b.createdAt?.toMillis?.()||0)-(a.publishedAt?.toMillis?.()||a.createdAt?.toMillis?.()||0));if(arr.length){this._activeSchedule=arr[0];this._scheduleDayPos=firstRelevant(arr[0].days||[]);this.drawSchedule();if(privileged())area.insertAdjacentHTML('beforeend','<button class="btn-main" style="margin-top:14px" onclick="app.showScheduleCodeBox()"><i class="fas fa-sync-alt"></i> Başka program kodu yayınla</button>')}else{area.innerHTML='<div class="os-schedule-empty">Size uygun yayınlanmış ders programı bulunmuyor.</div>';if(privileged())this.showScheduleCodeBox()} }catch(e){area.innerHTML='<div class="os-schedule-empty" style="color:#d63031">Program alınamadı: '+esc(e.message)+'</div>'}};
-  app.showScheduleCodeBox=function(){let area=document.getElementById('os-schedule-area');let old=document.getElementById('os-schedule-code-box');if(old){old.scrollIntoView({behavior:'smooth'});return}let box=document.createElement('div');box.id='os-schedule-code-box';box.style.cssText='margin-top:15px;padding-top:14px;border-top:1px solid rgba(127,140,141,.2)';box.innerHTML='<b>Ders programı yayınla</b><p style="font-size:12px;color:#888;margin:5px 0 9px">Okulumuz OS Upload tarafından verilen 20 haneli kodu girin.</p><div class="os-code-row"><input id="os-schedule-code" maxlength="20" placeholder="20 haneli program kodu"><button class="btn-main" onclick="app.publishScheduleCode()">Yayınla</button></div>';area.appendChild(box)};
+  app.showScheduleCodeBox=function(){let area=document.getElementById('os-schedule-area');let old=document.getElementById('os-schedule-code-box');if(old){old.scrollIntoView({behavior:'smooth'});return}let box=document.createElement('div');box.id='os-schedule-code-box';box.style.cssText='margin-top:15px;padding-top:14px;border-top:1px solid rgba(127,140,141,.2)';box.innerHTML='<b>Ders programı yayınla</b><p style="font-size:12px;color:#888;margin:5px 0 9px">Okulumuz Upload tarafından verilen 20 haneli kodu girin.</p><div class="os-code-row"><input id="os-schedule-code" maxlength="20" placeholder="20 haneli program kodu"><button class="btn-main" onclick="app.publishScheduleCode()">Yayınla</button></div>';area.appendChild(box)};
   app.publishScheduleCode=async function(){let input=document.getElementById('os-schedule-code'),code=String(input?.value||'').trim().toUpperCase();if(!/^[A-Z2-9]{20}$/.test(code))return this.toast('20 haneli geçerli program kodunu girin.','error');try{let ref=doc(__scheduleMainDb,'schedule_uploads',code),s=await getDoc(ref);if(!s.exists())return this.toast('Bu kodla eşleşen ders programı bulunamadı.','error');let p=s.data();if(p.school!==this.currentUser.school&&!this.currentUser.isAdmin&&this.currentUser.isDeveloper!==true)return this.toast('Bu program başka bir okula ait.','error');await updateDoc(ref,{published:true,publishedBy:this.currentUser.username,publishedAt:serverTimestamp()});this.toast('Ders programı yayınlandı.','success');this.openSchedulePage()}catch(e){console.error(e);this.toast('Program yayınlanamadı: '+e.message,'error')}};
   app.drawSchedule=function(){let p=this._activeSchedule,days=(p.days||[]).map(Number),pos=((this._scheduleDayPos%days.length)+days.length)%days.length,di=days[pos],rows=(p.schedule||{})[String(di)]||(p.schedule||{})[di]||[];this._scheduleDayPos=pos;let area=document.getElementById('os-schedule-area');area.innerHTML='<div class="os-schedule-nav"><button onclick="app._scheduleDayPos--;app.drawSchedule()"><i class="fas fa-chevron-left"></i></button><div class="os-schedule-day">'+esc(DAYS[di])+'<small style="display:block;color:#888;margin-top:3px">'+esc(p.school||'')+'</small></div><button onclick="app._scheduleDayPos++;app.drawSchedule()"><i class="fas fa-chevron-right"></i></button></div><div style="overflow:auto"><table class="os-schedule-table"><thead><tr><th>Ders</th><th>Ders adı</th><th>Saat</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td>'+(i+1)+'. ders</td><td><b>'+esc(r.subject)+'</b></td><td>'+esc(r.start)+' – '+esc(r.end)+'</td></tr>').join('')+'</tbody></table></div>'};
   return true}
@@ -7619,9 +7623,25 @@ const __autoReadyAuth=getAuth(),__autoReadyDb=getFirestore();
 <script type="module">
 import{getFirestore,doc,getDoc,collection,query,orderBy,limit,getDocs,updateDoc,onSnapshot,addDoc,serverTimestamp}from'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 const iqDb=getFirestore(),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const __UPLOAD_URL='https://okulumuz-upload.vercel.app/';
+app.__okulumuzUploadLaunch=function(){
+  var url=__UPLOAD_URL;
+  if(typeof app.showExternalLinkWarning!=='function'){ location.href=url; return; }
+  app.showExternalLinkWarning(url);
+  var m=document.getElementById('leave-link-modal');
+  if(!m) return;
+  var go=m.querySelector('button.btn-main');
+  if(go){
+    go.onclick=function(){
+      m.remove();
+      app.__lastExternalUrl=null;
+      location.href=url;
+    };
+  }
+};
 (function(){
  function install(){if(!window.app||!app.openSocialModal||!app.submitSocialPost||app.__interactiveQuiz)return false;app.__interactiveQuiz=true;
-  const oldOpen=app.openSocialModal;app.openSocialModal=function(){let r=oldOpen.apply(this,arguments),text=document.getElementById('social-post-text');if(text&&!document.getElementById('os-interactive-code'))text.insertAdjacentHTML('afterend','<label style="display:block;margin:10px 0 5px;font-weight:700">İnteraktif gönderi kodu <small style="color:#888">(isteğe bağlı)</small></label><input id="os-interactive-code" maxlength="15" placeholder="15 haneli test kodu" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;text-transform:uppercase">');else if(document.getElementById('os-interactive-code'))document.getElementById('os-interactive-code').value='';return r};
+  const oldOpen=app.openSocialModal;app.openSocialModal=function(){let r=oldOpen.apply(this,arguments),text=document.getElementById('social-post-text');if(text&&!document.getElementById('os-interactive-code'))text.insertAdjacentHTML('afterend','<label style="display:block;margin:10px 0 5px;font-weight:700">İnteraktif gönderi kodu <small style="color:#888">(isteğe bağlı)</small></label><input id="os-interactive-code" maxlength="15" placeholder="15 haneli test kodu" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;text-transform:uppercase"><div class="os-upload-launch-wrap" style="margin-top:9px"><button type="button" id="os-upload-launch" class="btn-main" style="width:100%;background:linear-gradient(135deg,#0984e3,#00b894)" onclick="app.__okulumuzUploadLaunch()"><i class="fas fa-cloud-upload-alt"></i> Okulumuz-upload ile oluşturun</button></div>');else if(document.getElementById('os-interactive-code'))document.getElementById('os-interactive-code').value='';return r};
   const oldSubmit=app.submitSocialPost;app.submitSocialPost=async function(){let code=String(document.getElementById('os-interactive-code')?.value||'').trim().toUpperCase(),text=document.getElementById('social-post-text')?.value.trim()||'',sender=this.currentUser.username;if(!code)return oldSubmit.apply(this,arguments);if(!/^[A-Z2-9]{15}$/.test(code))return this.toast('15 haneli geçerli test kodunu girin.','error');let t=await getDoc(doc(iqDb,'interactive_tests',code));if(!t.exists())return this.toast('Bu kodla eşleşen test bulunamadı.','error');let file=document.getElementById('social-post-file')?.files?.[0];if(file)return this.toast('İnteraktif test gönderisine ayrıca dosya eklemeyin.','error');let scope=document.getElementById('social-post-scope')?.value||'all',grade=this.currentUser.grade||'',section=this.currentUser.section||'';if(scope==='other-class'){grade=document.getElementById('social-post-grade')?.value||grade;section=document.getElementById('social-post-section')?.value||section}try{await addDoc(collection(iqDb,'social_posts'),{text:text||t.data().title,scope,school:this.currentUser.school||'',grade,section,sender,interactiveTestCode:code,interactiveTestTitle:t.data().title||'',interactiveTestSubject:t.data().subject||'',interactiveTestQuestionCount:t.data().questionCount||t.data().questions?.length||0,createdAt:serverTimestamp()});document.getElementById('social-post-modal')?.classList.add('hidden');this.toast('İnteraktif test gönderisi yayınlandı.','success')}catch(e){console.error(e);this.toast('Test gönderisi yayınlanamadı: '+e.message,'error')}};
   window.InteractiveQuiz={test:null,index:0,answers:[],left:0,timer:null,async start(code){try{let s=await getDoc(doc(iqDb,'interactive_tests',code));if(!s.exists())return app.toast('Test bulunamadı.','error');this.test=s.data();this.index=0;this.answers=[];this.show()}catch(e){app.toast('Test açılamadı: '+e.message,'error')}},show(){clearInterval(this.timer);let q=this.test.questions[this.index],seconds=Math.max(5,+q.seconds||30);this.left=seconds;document.getElementById('os-quiz-modal')?.remove();let m=document.createElement('div');m.id='os-quiz-modal';m.className='os-quiz-modal';m.innerHTML='<div class="os-quiz-panel"><div style="display:flex;justify-content:space-between;gap:10px"><b>'+esc(this.test.title)+'</b><span>'+(this.index+1)+' / '+this.test.questions.length+'</span></div><p style="color:#888">'+esc(this.test.subject)+' · <b id="os-quiz-seconds">'+seconds+'</b> sn</p><div class="os-quiz-timer"><span id="os-quiz-bar" style="width:100%"></span></div><h3 style="margin-top:22px">'+esc(q.text)+'</h3>'+q.options.map((x,i)=>'<button class="os-quiz-choice" onclick="InteractiveQuiz.pick('+i+',this)"><b>'+String.fromCharCode(65+i)+'.</b> '+esc(x)+'</button>').join('')+'<button class="btn-main" style="width:100%;margin-top:12px" onclick="InteractiveQuiz.next()">'+(this.index===this.test.questions.length-1?'Testi bitir':'Sonraki soru')+'</button></div>';document.body.appendChild(m);this.timer=setInterval(()=>{this.left--;let n=document.getElementById('os-quiz-seconds'),b=document.getElementById('os-quiz-bar');if(n)n.textContent=this.left;if(b)b.style.width=(this.left/seconds*100)+'%';if(this.left<=0)this.next()},1000)},pick(i,b){this.answers[this.index]=i;b.parentElement.querySelectorAll('.os-quiz-choice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')},async next(){clearInterval(this.timer);if(this.index<this.test.questions.length-1){this.index++;this.show();return}let score=this.test.questions.reduce((n,q,i)=>n+(this.answers[i]===q.correct?1:0),0),total=this.test.questions.length;let panel=document.querySelector('#os-quiz-modal .os-quiz-panel');panel.innerHTML='<div style="text-align:center;padding:25px"><div style="font-size:55px">⏳</div><h2>Sonuç hesaplanıyor</h2></div>';try{await addDoc(collection(iqDb,'interactive_test_attempts'),{testCode:this.test.code,student:app.currentUser.username,score,total,answers:this.answers,completedAt:serverTimestamp()});let snap=await getDocs(collection(iqDb,'interactive_test_attempts')),all=[];snap.forEach(d=>{let x=d.data();if(x.testCode===this.test.code)all.push(x)});all.sort((a,b)=>(b.score/b.total)-(a.score/a.total));let rank=all.findIndex(x=>x.student===app.currentUser.username&&x.score===score)+1;if(rank<1)rank=all.length;let percentile=Math.max(1,Math.ceil(rank/all.length*100));panel.innerHTML='<div style="text-align:center;padding:25px"><div style="font-size:55px"></div><h2>'+esc(this.test.title)+'</h2><p style="color:#777">'+esc(this.test.subject)+'</p><p style="font-size:24px"><b>'+score+' / '+total+'</b></p><p>Başarı: %'+Math.round(score/total*100)+'</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0"><div style="padding:14px;border-radius:12px;background:#6c5ce712"><b>'+rank+'. sıra</b><br><small>'+all.length+' katılımcı</small></div><div style="padding:14px;border-radius:12px;background:#0984e312"><b>İlk %'+percentile+'</b><br><small>Yüzdelik dilim</small></div></div><button class="btn-main" onclick="document.getElementById(\'os-quiz-modal\').remove()">Kapat</button></div>'}catch(e){console.warn(e);panel.innerHTML='<div style="text-align:center;padding:25px"><h2>Test tamamlandı</h2><p style="font-size:24px"><b>'+score+' / '+total+'</b></p><p>Sıralama alınamadı.</p><button class="btn-main" onclick="document.getElementById(\'os-quiz-modal\').remove()">Kapat</button></div>'}}};
   const qkey=s=>String(s||'').replace(/\s+/g,' ').trim().toLocaleLowerCase('tr-TR');let tests=new Map(),testsByText=new Map();onSnapshot(collection(iqDb,'social_posts'),s=>{tests.clear();testsByText.clear();s.forEach(d=>{let x=d.data();if(x.interactiveTestCode){tests.set(qkey(x.sender)+'\n'+qkey(x.text),x.interactiveTestCode);testsByText.set(qkey(x.text),x.interactiveTestCode)}});decorate()},e=>console.warn('Test gönderileri alınamadı:',e));
@@ -7801,3 +7821,223 @@ body:not(.theme-space) #app-container.os-home-cosmos-active #os-home-cosmos{disp
 body:not(.theme-space) #app-container.os-home-cosmos-active #main-content{background:var(--bg)!important;color:var(--text)!important}
 </style>
 
+<style>
+.os-repost-credit{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px;font-size:12px;color:#777;line-height:1.35}
+.os-repost-badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#00b8941f;color:#00997c;font-size:10.5px;font-weight:800;letter-spacing:.2px}
+body.theme-space .os-repost-badge{background:#00b89426;color:#5fe3c0}
+.os-lib-add{width:100%;margin-top:9px;padding:10px;border:1.5px dashed #6c5ce766;border-radius:11px;background:transparent;color:inherit;font-weight:750;font-size:13px;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.os-lib-add i{margin-right:6px}
+.os-lib-add:hover{background:#6c5ce710}
+.os-lib-add.added{border-style:solid;border-color:#00b89488;color:#00997c;cursor:default;background:#00b8940f}
+#os-library-card{background:linear-gradient(135deg,#e17055,#fdcb6e,#00b894,#0984e3)!important;background-size:300% 300%!important;animation:osGameCardFlow 7s ease infinite!important}
+.os-lib-head{display:flex;align-items:center;gap:11px;margin-bottom:15px}
+.os-lib-head h3{margin:0;font-size:19px}
+.os-lib-back{width:38px;height:38px;min-width:38px;border:0;border-radius:50%;background:var(--card);color:var(--text);box-shadow:0 3px 12px rgba(0,0,0,.12);cursor:pointer}
+.os-lib-card{background:var(--card);border:1px solid rgba(108,92,231,.22);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 6px 18px rgba(35,35,55,.06)}
+.os-lib-card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.os-lib-card-title{font-size:16px;font-weight:850;color:var(--text);line-height:1.25;word-break:break-word}
+.os-lib-meta{font-size:11.5px;color:#888;margin-top:5px;line-height:1.5}
+.os-lib-desc{font-size:13px;color:var(--text);opacity:.85;margin:9px 0 0;line-height:1.45;word-break:break-word}
+.os-lib-publisher{font-size:11.5px;color:#888;margin-top:8px}
+.os-lib-publisher i{margin-right:4px}
+.os-lib-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.os-lib-actions .btn-main{margin:0;flex:1 1 140px;padding:10px 12px;border-radius:11px;font-size:13px}
+.os-lib-actions .os-lib-repub{background:linear-gradient(135deg,#e17055,#d63031)}
+.os-lib-del{width:34px;height:34px;min-width:34px;border:0;border-radius:50%;background:#d6303112;color:#d63031;cursor:pointer;font-size:13px}
+.os-lib-empty{padding:38px 18px;text-align:center;background:var(--card);border-radius:16px;color:#888}
+.os-lib-empty i{font-size:44px;color:#e17055;display:block;margin-bottom:10px}
+.os-lib-code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;letter-spacing:.6px;background:#6c5ce714;color:#6c5ce7;padding:2px 7px;border-radius:7px}
+body.theme-space .os-lib-code{background:#6c5ce72b;color:#a99bff}
+</style>
+<script type="module">
+import{getFirestore,doc,getDoc,setDoc,deleteDoc,collection,query,where,getDocs,addDoc,serverTimestamp}from'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+const libDb=getFirestore();
+const libEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const libCode=c=>String(c==null?'':c).trim().toUpperCase().replace(/[^A-Za-z0-9_-]/g,'');
+const libKey=u=>'os_library_'+String(u||'').replace(/[^A-Za-z0-9_.@-]/g,'_');
+const libDocId=(u,c)=>String(u||'').replace(/[^A-Za-z0-9_.@-]/g,'_')+'__'+libCode(c);
+function libReadLocal(u){try{const a=JSON.parse(localStorage.getItem(libKey(u))||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function libWriteLocal(u,a){try{localStorage.setItem(libKey(u),JSON.stringify((a||[]).slice(0,200)))}catch(e){}}
+function libNorm(x){return{code:libCode(x&&x.code),title:String(x&&x.title||'İnteraktif Test'),description:String(x&&x.description||''),subject:String(x&&x.subject||''),publisher:String(x&&(x.publisher||x.owner)||''),questionCount:Number(x&&x.questionCount||0)||0,postId:String(x&&x.postId||''),addedAt:String(x&&x.addedAt||new Date().toISOString())}}
+function libMarkButtons(){
+ const u=window.app&&app.currentUser&&app.currentUser.username;if(!u)return;
+ const codes=new Set(libReadLocal(u).map(x=>libCode(x.code)));
+ document.querySelectorAll('.os-lib-add[data-code]').forEach(b=>{
+  if(codes.has(libCode(b.dataset.code))&&!b.classList.contains('added')){b.classList.add('added');b.innerHTML='<i class="fas fa-check"></i> Kütüphanemde'}
+ });
+}
+function libEnsureHubCard(){
+ const hub=document.querySelector('.os-student-hub');
+ if(!hub||document.getElementById('os-library-card'))return;
+ hub.insertAdjacentHTML('beforeend','<button id="os-library-card" class="os-game-card" onclick="app.renderMyLibrary()"><i class="fas fa-book-open"></i><span>Kütüphanem</span><small>Kaydettiğin interaktif testler</small></button>');
+}
+(function(){
+ function install(){
+  if(!window.app||!app.toast||app.__myLibrary)return false;
+  app.__myLibrary=true;
+
+  app.forumBanState=async function(){
+   const u=this.currentUser;
+   if(!u)return{banned:true,reason:'Kütüphaneyi kullanmak için giriş yapmanız gerekiyor.'};
+   if(u.forumBanned===true)return{banned:true,reason:'Forum gönderme yetkiniz Developer tarafından kapatıldı. Bu nedenle testi yeniden yayınlayamazsınız.'};
+   const isDev=u.isDeveloper===true&&u.devBanned!==true;
+   try{
+    const cls=String(u.grade==null?'':u.grade)+'_'+String(u.section==null?'':u.section).toUpperCase();
+    const snap=await getDoc(doc(libDb,'school_controls',u.school,'classes',cls));
+    const c=snap.exists()?snap.data():{};
+    if(isDev&&c.blockDevelopers!==true)return{banned:false};
+    if(u.isMod||u.isAdmin||u.isTeacher||u.isCounselor)return{banned:false};
+    if(c.forumDisabled===true)return{banned:true,reason:'Sınıfınızda forum yasağı var. Yasak kalkmadan testi yeniden yayınlayamazsınız; okul yönetiminizden yasağın kaldırılmasını isteyin.'};
+   }catch(e){console.warn('Forum yasağı sorgulanamadı:',e)}
+   return{banned:false};
+  };
+
+  app.addLibraryItem=async function(rec){
+   const u=this.currentUser&&this.currentUser.username;
+   if(!u){this.toast('Kütüphaneye eklemek için giriş yapmanız gerekiyor.','error');return false}
+   const item=libNorm(rec);
+   if(!item.code){this.toast('Test kodu bulunamadı.','error');return false}
+   const arr=libReadLocal(u).filter(x=>libCode(x.code)!==item.code);
+   arr.unshift(item);libWriteLocal(u,arr);
+   try{await setDoc(doc(libDb,'library_items',libDocId(u,item.code)),{...item,owner:u,addedAtServer:serverTimestamp()},{merge:true})}
+   catch(e){console.warn('Kütüphane kaydı buluta yazılamadı:',e)}
+   this.toast('"'+item.title+'" kütüphanenize eklendi.','success');
+   this._libraryItems=null;
+   return true;
+  };
+
+  app.addToLibraryFromButton=async function(btn){
+   if(!btn||btn.dataset.busy==='1')return;
+   btn.dataset.busy='1';
+   const ok=await this.addLibraryItem({code:btn.dataset.code,title:btn.dataset.title,description:btn.dataset.desc,subject:btn.dataset.subject,publisher:btn.dataset.owner,questionCount:Number(btn.dataset.count||0)});
+   btn.dataset.busy='';
+   if(ok){btn.classList.add('added');btn.innerHTML='<i class="fas fa-check"></i> Kütüphanemde'}
+  };
+
+  app.loadLibraryItems=async function(){
+   const u=this.currentUser&&this.currentUser.username;
+   if(!u)return[];
+   const local=libReadLocal(u).map(libNorm);
+   let remote=[];
+   try{
+    const snap=await getDocs(query(collection(libDb,'library_items'),where('owner','==',u)));
+    snap.forEach(d=>{
+     const x=d.data()||{};let at=x.addedAt||'';
+     if(!at&&x.addedAtServer){try{at=x.addedAtServer.toDate().toISOString()}catch(e){at=new Date().toISOString()}}
+     remote.push(libNorm({...x,addedAt:at}));
+    });
+   }catch(e){console.warn('Kütüphane buluttan okunamadı:',e)}
+   const map=new Map();
+   remote.concat(local).forEach(x=>{
+    if(!x.code)return;
+    const prev=map.get(x.code);
+    if(!prev||String(x.addedAt)>String(prev.addedAt))map.set(x.code,x);
+   });
+   const items=[...map.values()].sort((a,b)=>String(b.addedAt).localeCompare(String(a.addedAt)));
+   libWriteLocal(u,items);
+   this._libraryItems=items;
+   return items;
+  };
+
+  app.renderMyLibrary=async function(){
+   const main=document.getElementById('main-content');
+   if(!main)return;
+   main.innerHTML='<div class="os-lib-head"><button class="os-lib-back" onclick="app.renderOkulNETStudentHub()" title="Geri"><i class="fas fa-arrow-left"></i></button><div><h3><i class="fas fa-book-open" style="color:#e17055;margin-right:6px"></i>Kütüphanem</h3><p style="font-size:11.5px;color:#888;margin:2px 0 0">Kaydettiğin interaktif testler</p></div></div><div id="os-library-list"><p style="font-size:13px;color:#888;text-align:center;padding:18px">Yükleniyor...</p></div>';
+   const items=await this.loadLibraryItems();
+   this.renderLibraryList(items);
+  };
+
+  app.renderLibraryList=function(items){
+   const list=document.getElementById('os-library-list');
+   if(!list)return;
+   if(!items||!items.length){
+    list.innerHTML='<div class="os-lib-empty"><i class="fas fa-book-open-reader"></i><b style="display:block;font-size:15px;color:var(--text)">Kütüphanen boş</b><p style="font-size:12.5px;margin-top:6px">Forumda interaktif testli bir gönderinin altındaki <b>Kütüphaneme ekle</b> butonuyla test kaydedebilirsin.</p></div>';
+    return;
+   }
+   list.innerHTML=items.map(it=>'<div class="os-lib-card"><div class="os-lib-card-top"><div><div class="os-lib-card-title">'+libEsc(it.title)+'</div><div class="os-lib-meta">Ders: '+libEsc(it.subject||'Belirtilmedi')+(it.questionCount?' · '+it.questionCount+' soru':'')+' · <span class="os-lib-code">'+libEsc(it.code)+'</span></div></div><button class="os-lib-del" title="Kütüphaneden kaldır" onclick="app.removeLibraryItem(\''+libEsc(it.code)+'\')"><i class="fas fa-trash"></i></button></div>'+(it.description?'<p class="os-lib-desc">'+libEsc(it.description)+'</p>':'')+'<div class="os-lib-publisher"><i class="fas fa-user"></i> Yayınlayan: @'+libEsc(it.publisher||'Bilinmiyor')+'</div><div class="os-lib-actions"><button class="btn-main" onclick="app.openLibraryTest(\''+libEsc(it.code)+'\')"><i class="fas fa-play"></i> Testi Aç</button><button class="btn-main os-lib-repub" onclick="app.openRepublish(\''+libEsc(it.code)+'\')"><i class="fas fa-share-alt"></i> Yeniden Yayınla</button></div></div>').join('');
+  };
+
+  app.openLibraryTest=function(code){
+   const c=libCode(code);
+   if(window.InteractiveQuiz&&typeof window.InteractiveQuiz.start==='function')return window.InteractiveQuiz.start(c);
+   this.toast('Test modülü yüklenemedi, sayfayı yenileyip tekrar deneyin.','error');
+  };
+
+  app.showLibraryWarning=function(msg){
+   document.getElementById('os-lib-warning')?.remove();
+   const bg=document.createElement('div');bg.id='os-lib-warning';bg.className='modal-bg';
+   bg.innerHTML='<div class="modal"><h3 style="color:#d63031"><i class="fas fa-ban"></i> Yeniden yayınlanamıyor</h3><p style="font-size:13px;line-height:1.5;color:var(--text);margin:10px 0 14px">'+libEsc(msg)+'</p><button class="btn-main" onclick="document.getElementById(\'os-lib-warning\').remove()">Tamam, anladım</button></div>';
+   document.body.appendChild(bg);
+  };
+
+  app.openRepublish=async function(code){
+   const c=libCode(code);
+   const items=this._libraryItems||await this.loadLibraryItems();
+   const item=(items||[]).find(x=>libCode(x.code)===c);
+   if(!item)return this.toast('Test kütüphanede bulunamadı.','error');
+   const st=await this.forumBanState();
+   if(st.banned)return this.showLibraryWarning(st.reason);
+   this._republishCode=c;
+   document.getElementById('os-republish-modal')?.remove();
+   const bg=document.createElement('div');bg.id='os-republish-modal';bg.className='modal-bg';
+   bg.innerHTML='<div class="modal"><h3>Yeniden Yayınla</h3><p style="font-size:12.5px;color:#888;margin-bottom:10px">"'+libEsc(item.title)+'" testini forumda hangi kapsamda yayınlamak istiyorsunuz?</p><label>Yayın kapsamı:</label><select id="os-republish-scope"><option value="class">Sadece kendi sınıfım</option><option value="school">Sadece kendi okulum</option><option value="all">Tüm okullar</option></select><p style="font-size:11px;color:#999;margin-top:8px">Sınıfınızda forum yasağı varsa yeniden yayınlama çalışmaz.</p><button class="btn-main" onclick="app.confirmRepublish()">Yayınla</button><button class="btn-danger" style="background:#888" onclick="document.getElementById(\'os-republish-modal\').remove()">İptal</button></div>';
+   document.body.appendChild(bg);
+  };
+
+  app.confirmRepublish=async function(){
+   const code=this._republishCode;
+   if(!code)return;
+   const st=await this.forumBanState();
+   if(st.banned){document.getElementById('os-republish-modal')?.remove();return this.showLibraryWarning(st.reason)}
+   const items=this._libraryItems||[];
+   const item=items.find(x=>libCode(x.code)===libCode(code));
+   if(!item)return this.toast('Test bilgisi bulunamadı.','error');
+   const btn=document.querySelector('#os-republish-modal .btn-main');
+   const scope=document.getElementById('os-republish-scope')?.value||'class';
+   const u=this.currentUser||{};
+   if(btn){btn.disabled=true;btn.textContent='Yayınlanıyor...'}
+   const owner=item.publisher&&item.publisher!==u.username?item.publisher:'';
+   const postData={text:item.description||item.title,scope,school:u.school||'',grade:u.grade||'',section:u.section||'',sender:u.username,interactiveTestCode:libCode(code),interactiveTestTitle:item.title||'',interactiveTestSubject:item.subject||'',interactiveTestQuestionCount:Number(item.questionCount||0),republishedFrom:libCode(code),createdAt:serverTimestamp()};
+   if(owner)postData.interactiveTestOwner=owner;
+   try{
+    await addDoc(collection(libDb,'social_posts'),postData);
+    document.getElementById('os-republish-modal')?.remove();
+    this.toast('Test seçilen kapsamda yeniden yayınlandı.','success');
+   }catch(e){
+    console.error(e);
+    if(btn){btn.disabled=false;btn.textContent='Yayınla'}
+    this.toast('Yeniden yayınlanamadı: '+(e&&e.message?e.message:'bilinmeyen hata'),'error');
+   }
+  };
+
+  app.removeLibraryItem=async function(code){
+   const c=libCode(code);
+   if(typeof this.customConfirm==='function'){
+    const ok=await this.customConfirm('Bu testi kütüphanenizden kaldırmak istiyor musunuz?');
+    if(!ok)return;
+   }
+   const u=this.currentUser&&this.currentUser.username;
+   if(u){libWriteLocal(u,libReadLocal(u).filter(x=>libCode(x.code)!==c))}
+   try{await deleteDoc(doc(libDb,'library_items',libDocId(u,c)))}catch(e){console.warn(e)}
+   this._libraryItems=null;
+   this.toast('Test kütüphaneden kaldırıldı.','info');
+   this.renderMyLibrary();
+  };
+
+  libEnsureHubCard();
+  libMarkButtons();
+  return true;
+ }
+ if(!install()){let n=0,t=setInterval(()=>{if(install()||++n>600)clearInterval(t)},50)}
+ let markTimer=null;
+ new MutationObserver(function(){
+  if(!window.app||!app.__myLibrary)return;
+  libEnsureHubCard();
+  if(markTimer)return;
+  markTimer=setTimeout(function(){markTimer=null;libMarkButtons()},120);
+ }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
+</body>
+</html>
