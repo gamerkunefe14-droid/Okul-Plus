@@ -205,7 +205,7 @@ main { flex: 1; padding: 15px; overflow-y: auto; }
 <div id="app-container" class="hidden">
 <div id="update-banner" class="hidden">
 <span> Yeni yayın mevcut!</span>
-<a id="update-link" href="#" target="_blank">HEMEN İNDİR</a>
+<a id="update-link" href="#" target="_blank" rel="noopener noreferrer">HEMEN İNDİR</a>
 </div>
 <header>
 <div>
@@ -320,6 +320,17 @@ main { flex: 1; padding: 15px; overflow-y: auto; }
 
 
 <script src="https://cdn.jsdelivr.net/npm/argon2-browser@1.18.0/dist/argon2-bundled.min.js"></script>
+<script>
+/* GÜVENLİK YARDIMCILARI */
+window.__esc=function(v){return String(v==null?'':v).replace(/[&<>"'`]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'})[c]})};
+window.__attrJs=function(v){return window.__esc(String(v==null?'':v).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r/g,'').replace(/\n/g,'\\n'))};
+window.__safeUrl=function(u){try{var x=new URL(String(u||''),location.href);return(x.protocol==='https:'||x.protocol==='http:')?window.__esc(x.href):'#'}catch(e){return'#'}};
+window.__secureCode=function(d){var a=new Uint32Array(1);crypto.getRandomValues(a);return String(a[0]%Math.pow(10,d)).padStart(d,'0')};
+window.__secureStr=function(chars,len){var out='',a=new Uint32Array(len);crypto.getRandomValues(a);for(var i=0;i<len;i++)out+=chars.charAt(a[i]%chars.length);return out};
+/* Eski sürümlerin düz metin sakladığı değerleri temizle */
+try{['kunefe_remember_login_pass','kunefe_remember_staff_pass','saved_manager_code1','saved_manager_code2'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+</script>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, updateDoc, onSnapshot, orderBy, addDoc, serverTimestamp, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
@@ -367,7 +378,7 @@ const container = document.getElementById('toast-container');
 if (!container) return;
 const toastEl = document.createElement('div');
 toastEl.className = `toast-msg ${type}`;
-toastEl.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i> <span>${msg}</span>`;
+toastEl.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i> <span>${__esc(msg)}</span>`;
 container.appendChild(toastEl);
 setTimeout(() => {
 toastEl.style.animation = "slideDown 0.3s ease reverse forwards";
@@ -381,7 +392,7 @@ const container = document.getElementById('confirm-toast-container');
 if(!container) return resolve(false);
 const toastEl = document.createElement('div');
 toastEl.className = 'confirm-toast';
-toastEl.innerHTML = `<span>${msg}</span>
+toastEl.innerHTML = `<span>${__esc(msg)}</span>
                        <div class="confirm-toast-actions">
                            <i class="fas fa-times confirm-no" title="Vazgeç"></i>
                            <i class="fas fa-check confirm-yes" title="Onayla"></i>
@@ -399,23 +410,19 @@ toastEl.querySelector('.confirm-no').addEventListener('click', () => close(false
 
 autofillRememberedLogin() {
 const remUser = localStorage.getItem('kunefe_remember_login_user');
-const remPass = localStorage.getItem('kunefe_remember_login_pass');
-if (remUser && remPass) {
+if (remUser) {
 const lu = document.getElementById('login-user');
 const lp = document.getElementById('login-pass');
 const lr = document.getElementById('login-remember');
 if (lu) lu.value = remUser;
-if (lp) lp.value = remPass;
 if (lr) lr.checked = true;
 }
 const remStaffUser = localStorage.getItem('kunefe_remember_staff_user');
-const remStaffPass = localStorage.getItem('kunefe_remember_staff_pass');
-if (remStaffUser && remStaffPass) {
+if (remStaffUser) {
 const su = document.getElementById('staff-user');
 const sp = document.getElementById('staff-pass');
 const sr = document.getElementById('staff-remember');
 if (su) su.value = remStaffUser;
-if (sp) sp.value = remStaffPass;
 if (sr) sr.checked = true;
 }
 },
@@ -469,7 +476,7 @@ const selects = [document.getElementById('reg-school'), document.getElementById(
 selects.forEach(s => {
 if(s) {
 s.innerHTML = this.allSchools.length ? "" : '<option>Okul Ekleyin</option>';
-this.allSchools.forEach(sch => s.innerHTML += `<option value="${sch}">${sch}</option>`);
+this.allSchools.forEach(sch => s.innerHTML += `<option value="${__esc(sch)}">${__esc(sch)}</option>`);
 }
 });
 },
@@ -540,7 +547,7 @@ this.staffClasses.forEach(c => {
 const [g, s] = c.split('-');
 cont.innerHTML += `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.05); padding:8px; border-radius:5px; font-size:12px;">
                        <span><b>Sınıf:</b> ${g}. Sınıf - ${s} Şubesi</span>
-                       <i class="fas fa-times" style="color:#d63031; cursor:pointer;" onclick="app.removeStaffClass('${c}')"></i>
+                       <i class="fas fa-times" style="color:#d63031; cursor:pointer;" onclick="app.removeStaffClass('${__attrJs(c)}')"></i>
                    </div>`;
 });
 },
@@ -568,7 +575,7 @@ this.staffClasses.forEach(c => {
 const [g, s] = c.split('-');
 cont.innerHTML += `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.05); padding:8px; border-radius:5px; font-size:12px;">
                        <span><b>Sınıf:</b> ${g}. Sınıf - ${s} Şubesi</span>
-                       <i class="fas fa-times" style="color:#d63031; cursor:pointer;" onclick="app.removeModalTeacherClass('${c}')"></i>
+                       <i class="fas fa-times" style="color:#d63031; cursor:pointer;" onclick="app.removeModalTeacherClass('${__attrJs(c)}')"></i>
                    </div>`;
 });
 },
@@ -592,7 +599,7 @@ const email = document.getElementById('reg-email').value;
 const uname = document.getElementById('reg-user').value.trim();
 if(!uname) return this.toast("Kullanıcı adı boş olamaz!", "error");
 if(await this.isUsernameTaken(uname)) return this.toast("Bu kullanıcı adı zaten alınmış! (Büyük/küçük harf farkı önemli değil) Lütfen farklı bir kullanıcı adı seçin.", "error");
-this.generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
+this.generatedCode = __secureCode(4);
 this.tempUser = {
 username: uname,
 email: email, password: document.getElementById('reg-pass').value,
@@ -629,7 +636,7 @@ let count = (uData.managerLoginCount || 0) + 1;
 await updateDoc(doc(db, "users", username), { managerLoginCount: count });
 
 if (count % 3 === 0) {
-this.generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
+this.generatedCode = __secureCode(4);
 this.tempUser = uData; 
 this.tempAction = 'login';
 await app.__sendFirebaseVerification("service_9rbygdk", "template_ygxjrhm", { to_email: uData.email || email, code: this.generatedCode });
@@ -637,15 +644,15 @@ document.getElementById('verify-modal').classList.remove('hidden');
 return;
 }
 
-localStorage.setItem('saved_manager_code1', code1);
-localStorage.setItem('saved_manager_code2', code2);
+void 0; /* gizli bilgi saklanmıyor */
+void 0; /* gizli bilgi saklanmıyor */
 }
 
 this.currentUser = uData;
 const staffRememberBox = document.getElementById('staff-remember');
 if (staffRememberBox && staffRememberBox.checked) {
 localStorage.setItem('kunefe_remember_staff_user', username);
-localStorage.setItem('kunefe_remember_staff_pass', pass);
+void 0; /* gizli bilgi saklanmıyor */
 } else {
 localStorage.removeItem('kunefe_remember_staff_user');
 localStorage.removeItem('kunefe_remember_staff_pass');
@@ -710,11 +717,11 @@ this.tempUser.section = allTeacherClasses.map(c => c.split('-')[1]).join(',');
 
 this.tempCodeIdToBurn = validDoc.id;
 this.tempAction = 'register';
-this.generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
+this.generatedCode = __secureCode(4);
 
 if (this.currentStaffMode === 'manager') {
-localStorage.setItem('saved_manager_code1', code1);
-localStorage.setItem('saved_manager_code2', code2);
+void 0; /* gizli bilgi saklanmıyor */
+void 0; /* gizli bilgi saklanmıyor */
 }
 
 await app.__sendFirebaseVerification("service_9rbygdk", "template_ygxjrhm", { to_email: email, code: this.generatedCode });
@@ -730,7 +737,7 @@ this.currentUser = this.tempUser;
 const staffRememberBox2 = document.getElementById('staff-remember');
 if (staffRememberBox2 && staffRememberBox2.checked) {
 localStorage.setItem('kunefe_remember_staff_user', this.tempUser.username);
-localStorage.setItem('kunefe_remember_staff_pass', this.tempUser.password);
+void 0; /* gizli bilgi saklanmıyor */
 } else {
 localStorage.removeItem('kunefe_remember_staff_user');
 localStorage.removeItem('kunefe_remember_staff_pass');
@@ -811,7 +818,7 @@ this.currentUser = userDoc.data();
 const loginRememberBox = document.getElementById('login-remember');
 if (loginRememberBox && loginRememberBox.checked) {
 localStorage.setItem('kunefe_remember_login_user', id);
-localStorage.setItem('kunefe_remember_login_pass', pass);
+void 0; /* gizli bilgi saklanmıyor */
 } else {
 localStorage.removeItem('kunefe_remember_login_user');
 localStorage.removeItem('kunefe_remember_login_pass');
@@ -947,7 +954,7 @@ if(now > deadline) {
 deleteDoc(doc(db, "homeworks", docSnap.id)); 
 } else {
 const isUrgent = ((deadline - now) / (1000 * 60 * 60)) <= 24;
-list.innerHTML += `<div class="homework-card">${isUrgent ? '<div class="warning-icon">!</div>' : ''}<h4>${h.title}</h4><p><b>Ders:</b> ${h.subject}</p><p><b>Kitap:</b> ${h.book}</p><p><b>Sayfalar:</b> ${h.pages}</p><p style="margin-top:5px; font-size:11px; color:#666;"><b>Bitiş:</b> ${h.deadline.replace('T', ' ')}</p></div>`;
+list.innerHTML += `<div class="homework-card">${isUrgent ? '<div class="warning-icon">!</div>' : ''}<h4>${__esc(h.title)}</h4><p><b>Ders:</b> ${__esc(h.subject)}</p><p><b>Kitap:</b> ${__esc(h.book)}</p><p><b>Sayfalar:</b> ${__esc(h.pages)}</p><p style="margin-top:5px; font-size:11px; color:#666;"><b>Bitiş:</b> ${__esc(String(h.deadline||'').replace('T', ' '))}</p></div>`;
 }
 }
 });
@@ -965,7 +972,7 @@ const data = d.data();
 if(this.checkAccess(data) && data.homeDocType !== "exam") {
 cont.innerHTML += `<div class="homework-card" style="border-left-color: #3498db;">
                                                    <h4><i class="fas fa-bullhorn"></i> Duyuru</h4>
-                                                   <p style="margin-top:5px; font-size:15px;">${data.text}</p>
+                                                   <p style="margin-top:5px; font-size:15px;">${__esc(data.text)}</p>
                                                   </div>`;
 }
 });
@@ -1008,7 +1015,7 @@ if(data.school === this.currentUser.school && data.homeDocType === "exam") {
 if (data.targetType === 'school-all' || (String(data.grade) === String(this.currentUser.grade) && String(data.section) === String(this.currentUser.section))) {
 let linkMarkup = "";
 if(data.examUrl) {
-linkMarkup = `<a href="${data.examUrl}" target="_blank" style="display:block; margin-top:10px; color:#e67e22; font-weight:bold;"><i class="fas fa-external-link-alt"></i> Sınav Planı Bağlantısını Aç</a>`;
+linkMarkup = `<a href="${__safeUrl(data.examUrl)}" target="_blank" rel="noopener noreferrer" style="display:block; margin-top:10px; color:#e67e22; font-weight:bold;"><i class="fas fa-external-link-alt"></i> Sınav Planı Bağlantısını Aç</a>`;
 }
 cont.innerHTML += `<div class="homework-card" style="border-left-color: #e67e22;">
                                                        <h4 style="color:#e67e22;"><i class="fas fa-calendar-alt"></i> Sınav Tarihi Planı</h4>
@@ -1034,7 +1041,7 @@ const snap = await getDocs(q);
 snap.forEach(d => {
 const data = d.data();
 if(data.school && data.school !== this.currentUser.school) return;
-selectEl.innerHTML += `<option value="${data.name}" ${this.selectedWorksheetSubject === data.name ? 'selected' : ''}>${data.name}</option>`;
+selectEl.innerHTML += `<option value="${__esc(data.name)}" ${this.selectedWorksheetSubject === data.name ? 'selected' : ''}>${__esc(data.name)}</option>`;
 });
 },
 
@@ -1093,7 +1100,7 @@ mediaHtml = `<video src="${data.url}" controls class="media-preview"></video>`;
 mediaHtml = `<audio src="${data.url}" controls style="width:100%; margin-top:10px;"></audio>`;
 } else {
 const safeUrl = (data.url && !data.url.match(/^https?:\/\//i)) ? 'https://' + data.url : data.url;
-mediaHtml = `<a href="${safeUrl}" target="_blank" style="display:block; margin-top:10px; color:${borderColor}; font-weight:bold;"><i class="fas fa-external-link-alt"></i> Bağlantıyı Aç (${data.fileName || 'Çalışma Belgesi'})</a>`;
+mediaHtml = `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="display:block; margin-top:10px; color:${borderColor}; font-weight:bold;"><i class="fas fa-external-link-alt"></i> Bağlantıyı Aç (${data.fileName || 'Çalışma Belgesi'})</a>`;
 }
 
 return `<div class="homework-card" style="border-left-color: ${borderColor};">
@@ -1129,7 +1136,7 @@ mediaHtml = `<img src="${post.fileUrl}" class="media-preview">`;
 } else if(post.fileType && post.fileType.startsWith("video/")) {
 mediaHtml = `<video src="${post.fileUrl}" controls class="media-preview"></video>`;
 } else {
-mediaHtml = `<a href="${post.fileUrl}" target="_blank" style="display:block; margin-top:5px; color:#ff9f43; font-weight:bold;"><i class="fas fa-file-download"></i> ${post.fileName || 'Eklenti Dosyası'}</a>`;
+mediaHtml = `<a href="${__safeUrl(post.fileUrl)}" target="_blank" rel="noopener noreferrer" style="display:block; margin-top:5px; color:#ff9f43; font-weight:bold;"><i class="fas fa-file-download"></i> ${post.fileName || 'Eklenti Dosyası'}</a>`;
 }
 }
 if(post.interactiveTestCode) {
@@ -1140,7 +1147,7 @@ const qOwner = String(post.interactiveTestOwner || '').replace(/[<>&"']/g, '');
 const qAttr = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const qDesc = String(post.text || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 const qCodeAttr = String(post.interactiveTestCode || '').replace(/[^A-Za-z0-9_-]/g, '');
-mediaHtml += `<div class="os-interactive-test-card" style="margin-top:12px;padding:13px;border-radius:13px;background:#6c5ce712;border:1px solid #6c5ce735"><b style="display:block;font-size:16px"> ${qTitle}</b><small style="color:#777">Ders: ${qSubject}${qCount ? ` · ${qCount} soru` : ''}</small><button class="os-quiz-launch" onclick="InteractiveQuiz.start('${qCodeAttr}')">▶ Testi Başlat</button>${qOwner ? `<div class="os-repost-credit">Asıl yayınlayan: <b>@${qOwner}</b> <span class="os-repost-badge">Yeniden paylaşıldı</span></div>` : ''}<button class="os-lib-add" data-code="${qCodeAttr}" data-title="${qAttr(post.interactiveTestTitle || 'İnteraktif Test')}" data-subject="${qAttr(post.interactiveTestSubject || '')}" data-desc="${qAttr(qDesc)}" data-owner="${qAttr(qOwner || post.sender || '')}" data-count="${qCount}" onclick="app.addToLibraryFromButton(this)"><i class="fas fa-bookmark"></i> Kütüphaneme ekle</button></div>`;
+mediaHtml += `<div class="os-interactive-test-card" style="margin-top:12px;padding:13px;border-radius:13px;background:#6c5ce712;border:1px solid #6c5ce735"><b style="display:block;font-size:16px"> ${qTitle}</b><small style="color:#777">Ders: ${qSubject}${qCount ? ` · ${qCount} soru` : ''}</small><button class="os-quiz-launch" onclick="InteractiveQuiz.start('${__attrJs(qCodeAttr)}')">▶ Testi Başlat</button>${qOwner ? `<div class="os-repost-credit">Asıl yayınlayan: <b>@${qOwner}</b> <span class="os-repost-badge">Yeniden paylaşıldı</span></div>` : ''}<button class="os-lib-add" data-code="${qCodeAttr}" data-title="${qAttr(post.interactiveTestTitle || 'İnteraktif Test')}" data-subject="${qAttr(post.interactiveTestSubject || '')}" data-desc="${qAttr(qDesc)}" data-owner="${qAttr(qOwner || post.sender || '')}" data-count="${qCount}" onclick="app.addToLibraryFromButton(this)"><i class="fas fa-bookmark"></i> Kütüphaneme ekle</button></div>`;
 }
 
 const lowerName = this.currentUser.username.toLowerCase();
@@ -1152,7 +1159,7 @@ else if(this.currentUser.isMod && post.school === this.currentUser.school) canDe
 else if(this.currentUser.isTeacher && post.school === this.currentUser.school && this.currentUser.grade.split(',').includes(post.grade) && this.currentUser.section.split(',').includes(post.section)) canDelete = true;
 else if(post.sender === this.currentUser.username) canDelete = true;
 
-let delHtml = canDelete ? `<i class="fas fa-trash del-hw" onclick="app.deleteSocialPost('${postId}', '${post.storagePath || ''}')"></i>` : "";
+let delHtml = canDelete ? `<i class="fas fa-trash del-hw" onclick="app.deleteSocialPost('${__attrJs(postId)}', '${__attrJs(post.storagePath || '')}')"></i>` : "";
 
 let scopeText = " Herkese Açık";
 if(post.scope === 'school') scopeText = ` ${post.school}`;
@@ -1168,13 +1175,13 @@ feed.innerHTML += `
                                <div class="social-body">${post.text}</div>
                                ${mediaHtml}
                                <div class="social-footer">
-                                   <span class="social-action" onclick="app.toggleReplyBox('${postId}')"><i class="fas fa-comment"></i> Yanıtlar</span>
+                                   <span class="social-action" onclick="app.toggleReplyBox('${__attrJs(postId)}')"><i class="fas fa-comment"></i> Yanıtlar</span>
                                </div>
                                <div id="reply-box-${postId}" class="reply-box ${this.openReplyBoxes.has(postId) ? '' : 'hidden'}">
                                    <div id="reply-list-${postId}"></div>
                                    <div style="display:flex; gap:5px; margin-top:8px;">
                                        <input type="text" id="reply-input-${postId}" placeholder="Yanıt yazın..." style="margin:0; padding:8px;">
-                                       <button class="btn-main" style="width:auto; margin:0; padding:8px 15px;" onclick="app.submitSocialReply('${postId}')">Gönder</button>
+                                       <button class="btn-main" style="width:auto; margin:0; padding:8px 15px;" onclick="app.submitSocialReply('${__attrJs(postId)}')">Gönder</button>
                                    </div>
                                </div>
                            </div>
@@ -1318,7 +1325,7 @@ const isOnline = this.activeUsers.has(u.username);
 const dotClass = isOnline ? 'status-active' : 'status-offline';
 const badgesHtml = this.buildUserBadges(u);
 
-item.innerHTML = `<span><span class="status-dot ${dotClass}"></span><b>${u.username}</b> ${badgesHtml}</span><small>${u.school}</small>`;
+item.innerHTML = `<span><span class="status-dot ${dotClass}"></span><b>${__esc(u.username)}</b> ${badgesHtml}</span><small>${__esc(u.school)}</small>`;
 item.onclick = () => this.openChat(u.username);
 document.getElementById('full-user-list').appendChild(item);
 });
@@ -1367,7 +1374,7 @@ const annSnap = await getDocs(query(collection(db, "announcements"), ...currentF
 annSnap.forEach(d => {
 html += `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.05); padding:8px; margin-bottom:5px; border-radius:5px; font-size:13px;">
                                <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><b>Duyuru:</b> ${d.data().text}</span>
-                               <i class="fas fa-trash" style="color:#d63031; cursor:pointer; margin-left:10px;" onclick="app.deleteItem('announcements', '${d.id}')"></i>
+                               <i class="fas fa-trash" style="color:#d63031; cursor:pointer; margin-left:10px;" onclick="app.deleteItem('announcements', '${__attrJs(d.id)}')"></i>
                             </div>`;
 });
 
@@ -1375,7 +1382,7 @@ const imgSnap = await getDocs(query(collection(db, "images"), ...currentFilter))
 imgSnap.forEach(d => {
 html += `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.05); padding:8px; margin-bottom:5px; border-radius:5px; font-size:13px;">
                                <span style="flex:1;"><b>Dosya/Bağlantı:</b> ${d.data().fileName || 'İçerik'}</span>
-                               <i class="fas fa-trash" style="color:#d63031; cursor:pointer; margin-left:10px;" onclick="app.deleteItem('images', '${d.id}', '${d.data().storagePath || ''}')"></i>
+                               <i class="fas fa-trash" style="color:#d63031; cursor:pointer; margin-left:10px;" onclick="app.deleteItem('images', '${__attrJs(d.id)}', '${__attrJs(d.data().storagePath || '')}')"></i>
                             </div>`;
 });
 
@@ -1383,7 +1390,7 @@ const hwSnap = await getDocs(query(collection(db, "homeworks"), ...currentFilter
 hwSnap.forEach(d => {
 html += `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.05); padding:8px; margin-bottom:5px; border-radius:5px; font-size:13px;">
                                <span style="flex:1;"><b>Ödev:</b> ${d.data().title}</span>
-                               <i class="fas fa-trash" style="color:#d63031; cursor:pointer; margin-left:10px;" onclick="app.deleteItem('homeworks', '${d.id}')"></i>
+                               <i class="fas fa-trash" style="color:#d63031; cursor:pointer; margin-left:10px;" onclick="app.deleteItem('homeworks', '${__attrJs(d.id)}')"></i>
                             </div>`;
 });
 
@@ -1735,7 +1742,7 @@ main.innerHTML = `
 const schoolSelect = document.getElementById('adm-school-select');
 schoolSelect.innerHTML = "";
 if(isRealAdmin) {
-this.allSchools.forEach(sch => { schoolSelect.innerHTML += `<option value="${sch}">${sch}</option>`; });
+this.allSchools.forEach(sch => { schoolSelect.innerHTML += `<option value="${__esc(sch)}">${__esc(sch)}</option>`; });
 } else {
 schoolSelect.innerHTML = `<option value="${this.currentUser.school}">${this.currentUser.school}</option>`;
 }
@@ -1808,7 +1815,7 @@ const admCodeSchoolSel = document.getElementById('adm-code-school');
 if(admCodeSchoolSel) {
 admCodeSchoolSel.innerHTML = "";
 if(isRealAdmin) {
-this.allSchools.forEach(sch => { admCodeSchoolSel.innerHTML += `<option value="${sch}">${sch}</option>`; });
+this.allSchools.forEach(sch => { admCodeSchoolSel.innerHTML += `<option value="${__esc(sch)}">${__esc(sch)}</option>`; });
 } else {
 admCodeSchoolSel.innerHTML = `<option value="${this.currentUser.school}">${this.currentUser.school}</option>`;
 }
@@ -1886,7 +1893,7 @@ renderedSubjectCount++;
 cont.innerHTML += `
                            <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.03); padding:6px; margin-bottom:4px; border-radius:5px;">
                                <span><b>${data.name}</b> <small style="color:#7f8c8d;">(Kademeler: ${data.grades.join(', ')})</small></span>
-                               <i class="fas fa-trash" style="color:#d63031; cursor:pointer;" onclick="app.deleteSubject('${d.id}')"></i>
+                               <i class="fas fa-trash" style="color:#d63031; cursor:pointer;" onclick="app.deleteSubject('${__attrJs(d.id)}')"></i>
                            </div>
                        `;
 });
@@ -1932,7 +1939,7 @@ const data = d.data();
 const typeText = data.type === 'teacher' ? '‍ Öğretmen' : ' İdareci';
 let codeDisplay = `<b>Kod:</b> ${data.code}`;
 if(data.type === 'manager' && data.password) {
-codeDisplay += ` | <b>Şifre:</b> ${data.password}`;
+codeDisplay += ` | <b>Şifre:</b> ${__esc(data.password)}`;
 }
 if(data.type === 'manager' && data.school) {
 codeDisplay += ` | <b>Okul:</b> <span style="color:#2980b9;">${data.school}</span>`;
@@ -1945,7 +1952,7 @@ codeDisplay += ` <span style="color:#27ae60; font-size:11px;">(Kullanılmadı)</
 listCont.innerHTML += `
                            <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.03); padding:6px; margin-bottom:4px; border-radius:5px;">
                                <span>[${typeText}] ${codeDisplay}</span>
-                               <i class="fas fa-trash" style="color:#d63031; cursor:pointer;" onclick="app.deleteRegistrationCode('${d.id}')"></i>
+                               <i class="fas fa-trash" style="color:#d63031; cursor:pointer;" onclick="app.deleteRegistrationCode('${__attrJs(d.id)}')"></i>
                            </div>`;
 });
 });
@@ -1985,10 +1992,7 @@ const type = document.getElementById('adm-code-type').value;
 const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
 const createRandomString = (length) => {
-let result = "";
-for (let i = 0; i < length; i++) {
-result += chars.charAt(Math.floor(Math.random() * chars.length));
-}
+let result = __secureStr(chars, length);
 return result;
 };
 
@@ -2091,7 +2095,7 @@ const badges = this.buildUserBadges(u);
 const isOnline = this.activeUsers.has(u.username);
 const dotClass = u.isBlocked ? 'status-blocked' : (isOnline ? 'status-active' : 'status-offline');
 
-item.innerHTML = `<span><span class="status-dot ${dotClass}"></span><b>${u.username}</b> ${badges}</span><small>${u.grade}/${u.section} - ${u.school}</small>`;
+item.innerHTML = `<span><span class="status-dot ${dotClass}"></span><b>${__esc(u.username)}</b> ${badges}</span><small>${__esc(u.grade)}/${__esc(u.section)} - ${__esc(u.school)}</small>`;
 item.onclick = () => this.openAdminUserModal(u);
 listCont.appendChild(item);
 });
@@ -2244,7 +2248,7 @@ this.admSelectedClasses.forEach(c => {
 const [g, s] = c.split('-');
 cont.innerHTML += `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.05); padding:8px; border-radius:5px; font-size:12px;">
                        <span><b>Sınıf:</b> ${g}. Sınıf - ${s} Şubesi</span>
-                       <i class="fas fa-times" style="color:#d63031; cursor:pointer;" onclick="app.removeAdminClass('${c}')"></i>
+                       <i class="fas fa-times" style="color:#d63031; cursor:pointer;" onclick="app.removeAdminClass('${__attrJs(c)}')"></i>
                    </div>`;
 });
 },
@@ -2272,7 +2276,7 @@ this.admCodeClasses.forEach(c => {
 const [g, s] = c.split('-');
 cont.innerHTML += `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.05); padding:8px; border-radius:5px; font-size:12px;">
                        <span><b>Sınıf:</b> ${g}. Sınıf - ${s} Şubesi</span>
-                       <i class="fas fa-times" style="color:#d63031; cursor:pointer;" onclick="app.removeAdminCodeClass('${c}')"></i>
+                       <i class="fas fa-times" style="color:#d63031; cursor:pointer;" onclick="app.removeAdminCodeClass('${__attrJs(c)}')"></i>
                    </div>`;
 });
 },
@@ -2300,7 +2304,7 @@ this.admCodeSubjectClasses.forEach(c => {
 const [g, s] = c.split('-');
 cont.innerHTML += `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.05); padding:8px; border-radius:5px; font-size:12px;">
                        <span><b>Sınıf:</b> ${g}. Sınıf - ${s} Şubesi</span>
-                       <i class="fas fa-times" style="color:#d63031; cursor:pointer;" onclick="app.removeAdminCodeSubjectClass('${c}')"></i>
+                       <i class="fas fa-times" style="color:#d63031; cursor:pointer;" onclick="app.removeAdminCodeSubjectClass('${__attrJs(c)}')"></i>
                    </div>`;
 });
 },
@@ -2452,7 +2456,7 @@ const targetInfo = data.targetType === 'school-all' ? 'Tüm Okul' : `${data.grad
 const subType = data.homeDocType === 'exam' ? 'Sınav Planı' : 'Duyuru';
 html += `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.05); padding:8px; margin-bottom:5px; border-radius:5px; font-size:12px;">
                                    <span><b>[${subType} - ${targetInfo}]</b> ${data.text}</span>
-                                   <i class="fas fa-trash" style="color:#d63031; cursor:pointer;" onclick="app.deleteItem('announcements', '${d.id}')"></i>
+                                   <i class="fas fa-trash" style="color:#d63031; cursor:pointer;" onclick="app.deleteItem('announcements', '${__attrJs(d.id)}')"></i>
                                 </div>`;
 }
 });
@@ -2464,7 +2468,7 @@ if(isRealAdmin || data.school === school) {
 const targetInfo = data.targetType === 'school-all' ? 'Tüm Okul' : `${data.grade}/${data.section}`;
 html += `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.05); padding:8px; margin-bottom:5px; border-radius:5px; font-size:12px;">
                                    <span><b>[Ödev - ${targetInfo}]</b> ${data.title}</span>
-                                   <i class="fas fa-trash" style="color:#d63031; cursor:pointer;" onclick="app.deleteItem('homeworks', '${d.id}')"></i>
+                                   <i class="fas fa-trash" style="color:#d63031; cursor:pointer;" onclick="app.deleteItem('homeworks', '${__attrJs(d.id)}')"></i>
                                 </div>`;
 }
 });
@@ -2477,7 +2481,7 @@ const targetInfo = data.targetType === 'school-all' ? 'Tüm Okul' : `${data.grad
 const subType = data.homeDocType === 'worksheet' ? 'Çalışma Kağıdı' : 'Dosya';
 html += `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.05); padding:8px; margin-bottom:5px; border-radius:5px; font-size:12px;">
                                    <span><b>[${subType} - ${targetInfo}]</b> ${data.fileName || 'Medya'}</span>
-                                   <i class="fas fa-trash" style="color:#d63031; cursor:pointer;" onclick="app.deleteItem('images', '${d.id}', '${data.storagePath || ''}')"></i>
+                                   <i class="fas fa-trash" style="color:#d63031; cursor:pointer;" onclick="app.deleteItem('images', '${__attrJs(d.id)}', '${__attrJs(data.storagePath || '')}')"></i>
                                 </div>`;
 }
 });
@@ -2604,8 +2608,8 @@ item.innerHTML = `
 <div style="font-size:12px; color:#666; margin-top:3px;">${p.school} — ${p.grade}/${p.section}</div>
 </div>
 <div style="display:flex; gap:6px;">
-<button class="btn-success" style="width:auto; margin:0; padding:8px 14px; font-size:12px; border-radius:20px;" onclick="app.approveStudent('${p.username}')"><i class="fas fa-check"></i> Kabul Et</button>
-<button class="btn-danger" style="width:auto; margin:0; padding:8px 14px; font-size:12px; border-radius:20px;" onclick="app.rejectStudent('${p.username}')"><i class="fas fa-times"></i> Reddet</button>
+<button class="btn-success" style="width:auto; margin:0; padding:8px 14px; font-size:12px; border-radius:20px;" onclick="app.approveStudent('${__attrJs(p.username)}')"><i class="fas fa-check"></i> Kabul Et</button>
+<button class="btn-danger" style="width:auto; margin:0; padding:8px 14px; font-size:12px; border-radius:20px;" onclick="app.rejectStudent('${__attrJs(p.username)}')"><i class="fas fa-times"></i> Reddet</button>
 </div>`;
 cont.appendChild(item);
 });
@@ -2649,7 +2653,7 @@ const snap = await getDocs(q);
 snap.forEach(d => {
 const data = d.data();
 if(data.school && data.school !== this.currentUser.school) return;
-subjectSelect.innerHTML += `<option value="${data.name}">${data.name}</option>`;
+subjectSelect.innerHTML += `<option value="${__esc(data.name)}">${__esc(data.name)}</option>`;
 });
 },
 
@@ -2670,7 +2674,7 @@ const data = d.data();
 cont.innerHTML += `
                        <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.05); padding:8px; margin-bottom:5px; border-radius:5px; font-size:12px;">
                            <span><b>[${data.grade}. Sınıf - ${data.subjectCategory || 'Genel'}]</b> ${data.fileName}</span>
-                           <i class="fas fa-trash" style="color:#d63031; cursor:pointer;" onclick="app.deleteTeacherItem('${d.id}', '${data.storagePath || ''}')"></i>
+                           <i class="fas fa-trash" style="color:#d63031; cursor:pointer;" onclick="app.deleteTeacherItem('${__attrJs(d.id)}', '${__attrJs(data.storagePath || '')}')"></i>
                        </div>
                    `;
 });
@@ -2717,7 +2721,7 @@ const main = document.getElementById('main-content');
                 themes.forEach(t => {
                     const sel = currentTheme === t.id ? 'selected' : '';
                     themeGridHtml += `
-                        <div class="theme-option ${sel}" onclick="app.selectTheme('${t.id}')" id="theme-opt-${t.id}">
+                        <div class="theme-option ${sel}" onclick="app.selectTheme('${__attrJs(t.id)}')" id="theme-opt-${t.id}">
                             <div class="theme-preview-dot" style="background:${t.accent}; box-shadow: 0 0 0 4px ${t.bg}, 0 0 0 6px ${t.card};"></div>
                             <div style="color:var(--text);">${t.label}</div>
                         </div>
@@ -2983,8 +2987,8 @@ if(await this.isUsernameTaken(newName)) return this.toast('Bu kullanıcı adı z
                     await updateDoc(doc(db, 'registration_codes', d.id), updates);
                 });
 
-                if(newCode1) localStorage.setItem('saved_manager_code1', newCode1);
-                if(newCode2) localStorage.setItem('saved_manager_code2', newCode2);
+                if(newCode1) void 0; /* gizli bilgi saklanmıyor */
+                if(newCode2) void 0; /* gizli bilgi saklanmıyor */
 
                 document.getElementById('settings-manager-code1').value = '';
                 document.getElementById('settings-manager-code2').value = '';
@@ -3054,7 +3058,7 @@ item.className = 'user-item';
 const isOnline = this.activeUsers.has(u.username);
 const dotClass = isOnline ? 'status-active' : 'status-offline';
 
-item.innerHTML = `<span><span class="status-dot ${dotClass}"></span><b>${u.username}</b></span><i class="fas fa-chevron-right" style="color:#ccc;"></i>`;
+item.innerHTML = `<span><span class="status-dot ${dotClass}"></span><b>${__esc(u.username)}</b></span><i class="fas fa-chevron-right" style="color:#ccc;"></i>`;
 item.onclick = () => this.openChat(u.username);
 inboxCont.appendChild(item);
 }
@@ -3117,7 +3121,7 @@ app.renderMessageList = async function() {
   cont.innerHTML = "";
   const item = document.createElement('div');
   item.className = 'user-item';
-  item.innerHTML = `<span><i class="fas fa-users" style="color:#ff9f43; margin-right:8px;"></i><b>Sınıfımız</b><br><small style="color:#888;">${app.currentUser.school} &mdash; ${app.currentUser.grade}/${app.currentUser.section}</small></span><i class="fas fa-chevron-right" style="color:#ccc;"></i>`;
+  item.innerHTML = `<span><i class="fas fa-users" style="color:#ff9f43; margin-right:8px;"></i><b>Sınıfımız</b><br><small style="color:#888;">${__esc(app.currentUser.school)} &mdash; ${__esc(app.currentUser.grade)}/${__esc(app.currentUser.section)}</small></span><i class="fas fa-chevron-right" style="color:#ccc;"></i>`;
   item.onclick = () => app.openClassGroupChat();
   cont.appendChild(item);
 };
@@ -3223,7 +3227,7 @@ app.startRegister = async function() {
   if(!uname) return this.toast("Kullanıcı adı boş olamaz!", "error");
   if(!__isNameValid(adsoyad)) return this.toast("Ad Soyad alanı boş bırakılamaz ve sayı içeremez!", "error");
   if(await this.isUsernameTaken(uname)) return this.toast("Bu kullanıcı adı zaten alınmış! (Büyük/küçük harf farkı önemli değil) Lütfen farklı bir kullanıcı adı seçin.", "error");
-  this.generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
+  this.generatedCode = __secureCode(4);
   this.tempUser = {
     username: uname,
     adSoyad: adsoyad,
@@ -3263,22 +3267,22 @@ app.handleStaffAuth = async function() {
       let count = (uData.managerLoginCount || 0) + 1;
       await updateDoc(doc(db, "users", username), { managerLoginCount: count });
       if (count % 3 === 0) {
-        this.generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
+        this.generatedCode = __secureCode(4);
         this.tempUser = uData;
         this.tempAction = 'login';
         await app.__sendFirebaseVerification("service_9rbygdk", "template_ygxjrhm", { to_email: uData.email || email, code: this.generatedCode });
         document.getElementById('verify-modal').classList.remove('hidden');
         return;
       }
-      localStorage.setItem('saved_manager_code1', code1);
-      localStorage.setItem('saved_manager_code2', code2);
+      void 0; /* gizli bilgi saklanmıyor */
+      void 0; /* gizli bilgi saklanmıyor */
     }
 
     this.currentUser = uData;
     const staffRememberBox = document.getElementById('staff-remember');
     if (staffRememberBox && staffRememberBox.checked) {
       localStorage.setItem('kunefe_remember_staff_user', username);
-      localStorage.setItem('kunefe_remember_staff_pass', pass);
+      void 0; /* gizli bilgi saklanmıyor */
     } else {
       localStorage.removeItem('kunefe_remember_staff_user');
       localStorage.removeItem('kunefe_remember_staff_pass');
@@ -3340,11 +3344,11 @@ app.handleStaffAuth = async function() {
 
     this.tempCodeIdToBurn = validDoc.id;
     this.tempAction = 'register';
-    this.generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
+    this.generatedCode = __secureCode(4);
 
     if (this.currentStaffMode === 'manager') {
-      localStorage.setItem('saved_manager_code1', code1);
-      localStorage.setItem('saved_manager_code2', code2);
+      void 0; /* gizli bilgi saklanmıyor */
+      void 0; /* gizli bilgi saklanmıyor */
     }
 
     await app.__sendFirebaseVerification("service_9rbygdk", "template_ygxjrhm", { to_email: email, code: this.generatedCode });
@@ -3372,7 +3376,7 @@ app.renderAllUsers = async function() {
     const display = (u.adSoyad && u.adSoyad.trim()) ? u.adSoyad.trim() + " (" + u.username + ")" : u.username;
     const item = document.createElement('div');
     item.className = 'user-item';
-    item.innerHTML = `<span><span class="status-dot ${dotClass}"></span><b>${display}</b> ${badgesHtml}</span><small>${u.school}</small>`;
+    item.innerHTML = `<span><span class="status-dot ${dotClass}"></span><b>${__esc(display)}</b> ${badgesHtml}</span><small>${__esc(u.school)}</small>`;
     item.onclick = () => this.openChat(u.username);
     listEl.appendChild(item);
   });
@@ -3398,7 +3402,7 @@ app.renderAllUsers = async function() {
     const displayName = (u.adSoyad && u.adSoyad.trim()) ? u.adSoyad.trim() : u.username;
     const item = document.createElement('div');
     item.className = 'user-item';
-    item.innerHTML = `<span><span class="status-dot ${dotClass}"></span><b>${displayName}</b> ${badgesHtml}</span><span style="color:#3498db; font-size:12px; margin-right:8px;">@${u.username}</span><small>${u.school}</small>`;
+    item.innerHTML = `<span><span class="status-dot ${dotClass}"></span><b>${__esc(displayName)}</b> ${badgesHtml}</span><span style="color:#3498db; font-size:12px; margin-right:8px;">@${__esc(u.username)}</span><small>${__esc(u.school)}</small>`;
     item.onclick = () => this.openChat(u.username);
     listEl.appendChild(item);
   });
@@ -3477,7 +3481,7 @@ app.startRegister = async function() {
   if(!__isNameValid(adsoyad)) return this.toast("Ad Soyad alanı boş bırakılamaz ve sayı içeremez!", "error");
   if(await this.isUsernameTaken(uname)) return this.toast("Bu kullanıcı adı zaten alınmış! (Büyük/küçük harf farkı önemli değil) Lütfen farklı bir kullanıcı adı seçin.", "error");
   const passHash = await hashPassword(document.getElementById('reg-pass').value);
-  this.generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
+  this.generatedCode = __secureCode(4);
   this.tempUser = {
     username: uname,
     adSoyad: adsoyad,
@@ -3519,15 +3523,15 @@ app.handleStaffAuth = async function() {
       let count = (uData.managerLoginCount || 0) + 1;
       await updateDoc(doc(db, "users", username), { managerLoginCount: count });
       if (count % 3 === 0) {
-        this.generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
+        this.generatedCode = __secureCode(4);
         this.tempUser = uData;
         this.tempAction = 'login';
         await app.__sendFirebaseVerification("service_9rbygdk", "template_ygxjrhm", { to_email: uData.email || email, code: this.generatedCode });
         document.getElementById('verify-modal').classList.remove('hidden');
         return;
       }
-      localStorage.setItem('saved_manager_code1', code1);
-      localStorage.setItem('saved_manager_code2', code2);
+      void 0; /* gizli bilgi saklanmıyor */
+      void 0; /* gizli bilgi saklanmıyor */
     }
 
     if (!looksHashed(storedPass)) {
@@ -3539,7 +3543,7 @@ app.handleStaffAuth = async function() {
     const staffRememberBox = document.getElementById('staff-remember');
     if (staffRememberBox && staffRememberBox.checked) {
       localStorage.setItem('kunefe_remember_staff_user', username);
-      localStorage.setItem('kunefe_remember_staff_pass', pass);
+      void 0; /* gizli bilgi saklanmıyor */
     } else {
       localStorage.removeItem('kunefe_remember_staff_user');
       localStorage.removeItem('kunefe_remember_staff_pass');
@@ -3602,11 +3606,11 @@ app.handleStaffAuth = async function() {
 
     this.tempCodeIdToBurn = validDoc.id;
     this.tempAction = 'register';
-    this.generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
+    this.generatedCode = __secureCode(4);
 
     if (this.currentStaffMode === 'manager') {
-      localStorage.setItem('saved_manager_code1', code1);
-      localStorage.setItem('saved_manager_code2', code2);
+      void 0; /* gizli bilgi saklanmıyor */
+      void 0; /* gizli bilgi saklanmıyor */
     }
 
     await app.__sendFirebaseVerification("service_9rbygdk", "template_ygxjrhm", { to_email: email, code: this.generatedCode });
@@ -3632,7 +3636,7 @@ app.login = async function() {
     const loginRememberBox = document.getElementById('login-remember');
     if (loginRememberBox && loginRememberBox.checked) {
       localStorage.setItem('kunefe_remember_login_user', id);
-      localStorage.setItem('kunefe_remember_login_pass', pass);
+      void 0; /* gizli bilgi saklanmıyor */
     } else {
       localStorage.removeItem('kunefe_remember_login_user');
       localStorage.removeItem('kunefe_remember_login_pass');
@@ -3683,7 +3687,7 @@ app.startRegister = async function() {
   if(!__passwordValid(passRaw)) return this.toast(__passwordErrorMsg(), "error");
   if(await this.isUsernameTaken(uname)) return this.toast("Bu kullanıcı adı zaten alınmış! (Büyük/küçük harf farkı önemli değil) Lütfen farklı bir kullanıcı adı seçin.", "error");
   const passHash = await hashPassword(passRaw);
-  this.generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
+  this.generatedCode = __secureCode(4);
   this.tempUser = {
     username: uname,
     adSoyad: adsoyad,
@@ -3725,15 +3729,15 @@ app.handleStaffAuth = async function() {
       let count = (uData.managerLoginCount || 0) + 1;
       await updateDoc(doc(db, "users", username), { managerLoginCount: count });
       if (!window.__managerDeviceVerified(username)) {
-        this.generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
+        this.generatedCode = __secureCode(4);
         this.tempUser = uData;
         this.tempAction = 'login';
         await app.__sendFirebaseVerification("service_9rbygdk", "template_ygxjrhm", { to_email: uData.email || email, code: this.generatedCode });
         document.getElementById('verify-modal').classList.remove('hidden');
         return;
       }
-      localStorage.setItem('saved_manager_code1', code1);
-      localStorage.setItem('saved_manager_code2', code2);
+      void 0; /* gizli bilgi saklanmıyor */
+      void 0; /* gizli bilgi saklanmıyor */
     }
 
     if (!looksHashed(storedPass)) {
@@ -3745,7 +3749,7 @@ app.handleStaffAuth = async function() {
     const staffRememberBox = document.getElementById('staff-remember');
     if (staffRememberBox && staffRememberBox.checked) {
       localStorage.setItem('kunefe_remember_staff_user', username);
-      localStorage.setItem('kunefe_remember_staff_pass', pass);
+      void 0; /* gizli bilgi saklanmıyor */
     } else {
       localStorage.removeItem('kunefe_remember_staff_user');
       localStorage.removeItem('kunefe_remember_staff_pass');
@@ -3810,11 +3814,11 @@ app.handleStaffAuth = async function() {
 
     this.tempCodeIdToBurn = validDoc.id;
     this.tempAction = 'register';
-    this.generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
+    this.generatedCode = __secureCode(4);
 
     if (this.currentStaffMode === 'manager') {
-      localStorage.setItem('saved_manager_code1', code1);
-      localStorage.setItem('saved_manager_code2', code2);
+      void 0; /* gizli bilgi saklanmıyor */
+      void 0; /* gizli bilgi saklanmıyor */
     }
 
     await app.__sendFirebaseVerification("service_9rbygdk", "template_ygxjrhm", { to_email: email, code: this.generatedCode });
@@ -3940,7 +3944,7 @@ app.login = async function() {
     const loginRememberBox = document.getElementById('login-remember');
     if (loginRememberBox && loginRememberBox.checked) {
       localStorage.setItem('kunefe_remember_login_user', id);
-      localStorage.setItem('kunefe_remember_login_pass', pass);
+      void 0; /* gizli bilgi saklanmıyor */
     } else {
       localStorage.removeItem('kunefe_remember_login_user');
       localStorage.removeItem('kunefe_remember_login_pass');
@@ -4042,7 +4046,7 @@ app.login = async function() {
     const loginRememberBox = document.getElementById('login-remember');
     if (loginRememberBox && loginRememberBox.checked) {
       localStorage.setItem('kunefe_remember_login_user', id);
-      localStorage.setItem('kunefe_remember_login_pass', pass);
+      void 0; /* gizli bilgi saklanmıyor */
     } else {
       localStorage.removeItem('kunefe_remember_login_user');
       localStorage.removeItem('kunefe_remember_login_pass');
@@ -5045,8 +5049,8 @@ app.__devAnnCard = function(data) {
       '<i class="fas fa-star" style="color:#ffd700;"></i>' +
       '<span style="color:#2980b9; font-weight:bold; font-size:12px;">DEVELOPER DUYURUSU</span>' +
       pin + '</div>' +
-    '<p style="margin-top:6px; font-size:15px;">'+data.text+'</p>' +
-    '<div style="font-size:11px; color:#888; margin-top:5px;"> '+data.sender+'</div>' +
+    '<p style="margin-top:6px; font-size:15px;">'+__esc(data.text)+'</p>' +
+    '<div style="font-size:11px; color:#888; margin-top:5px;"> '+__esc(data.sender)+'</div>' +
   '</div>';
 };
 
@@ -5170,7 +5174,7 @@ app.setHomeTab = function(tab) {
         if(data.isDev) {
           cont.innerHTML += app.__devAnnCard({ text: data.text, pinned: data.pinned, sender: data.sender });
         } else {
-          cont.innerHTML += `<div class="homework-card" style="border-left-color: #3498db;"><h4><i class="fas fa-bullhorn"></i> Duyuru</h4><p style="margin-top:5px; font-size:15px;">${data.text}</p></div>`;
+          cont.innerHTML += `<div class="homework-card" style="border-left-color: #3498db;"><h4><i class="fas fa-bullhorn"></i> Duyuru</h4><p style="margin-top:5px; font-size:15px;">${__esc(data.text)}</p></div>`;
         }
       });
       if(!cont.innerHTML) cont.innerHTML = "<p style='font-size:13px; color:#999;'>Şu an duyuru bulunmuyor.</p>";
@@ -5394,8 +5398,8 @@ app.__devAnnCard = function(data) {
       '<i class="fas fa-star" style="color:#ffd700;"></i>' +
       '<span style="color:#2980b9; font-weight:bold; font-size:12px;">DEVELOPER DUYURUSU</span>' +
       pin + '</div>' +
-    '<p style="margin-top:6px; font-size:15px;">'+data.text+'</p>' +
-    '<div style="font-size:11px; color:#888; margin-top:5px;"> '+data.sender+'</div>' +
+    '<p style="margin-top:6px; font-size:15px;">'+__esc(data.text)+'</p>' +
+    '<div style="font-size:11px; color:#888; margin-top:5px;"> '+__esc(data.sender)+'</div>' +
   '</div>';
 };
 
@@ -5423,7 +5427,7 @@ app.setHomeTab = function(tab) {
         if(data.isDev) {
           cont.innerHTML += app.__devAnnCard({ id: data.id, text: data.text, pinned: data.pinned, sender: data.sender });
         } else {
-          cont.innerHTML += `<div class="homework-card" style="border-left-color: #3498db;"><h4><i class="fas fa-bullhorn"></i> Duyuru</h4><p style="margin-top:5px; font-size:15px;">${data.text}</p></div>`;
+          cont.innerHTML += `<div class="homework-card" style="border-left-color: #3498db;"><h4><i class="fas fa-bullhorn"></i> Duyuru</h4><p style="margin-top:5px; font-size:15px;">${__esc(data.text)}</p></div>`;
         }
       });
       if(!cont.innerHTML) cont.innerHTML = "<p style='font-size:13px; color:#999;'>Şu an duyuru bulunmuyor.</p>";
@@ -5483,7 +5487,7 @@ app.setHomeTab = function(tab) {
         if(data.isDev) {
           cont.innerHTML += app.__devAnnCard({ id: data.id, text: data.text, pinned: data.pinned, sender: data.sender });
         } else {
-          cont.innerHTML += `<div class="homework-card" style="border-left-color: #3498db;"><h4><i class="fas fa-bullhorn"></i> Duyuru</h4><p style="margin-top:5px; font-size:15px;">${data.text}</p></div>`;
+          cont.innerHTML += `<div class="homework-card" style="border-left-color: #3498db;"><h4><i class="fas fa-bullhorn"></i> Duyuru</h4><p style="margin-top:5px; font-size:15px;">${__esc(data.text)}</p></div>`;
         }
       });
       if(!cont.innerHTML) cont.innerHTML = "<p style='font-size:13px; color:#999;'>Şu an duyuru bulunmuyor.</p>";
@@ -5532,7 +5536,7 @@ app.showExternalLinkWarning = function(url) {
 app.goToExternalSite = function() {
   var url = app.__lastExternalUrl;
   var m = document.getElementById('leave-link-modal'); if(m) m.remove();
-  if(url) { try { window.open(url, '_blank'); } catch(e){ location.href = url; } }
+  if(url) { try { window.open(url, '_blank', 'noopener,noreferrer'); } catch(e){ location.href = url; } }
   app.__lastExternalUrl = null;
 };
 
@@ -5581,7 +5585,7 @@ app.fetchSchools = async function() {
   selects.forEach(s => {
     if(s) {
       s.innerHTML = this.allSchools.length ? "" : '<option>Okul Ekleyin</option>';
-      this.allSchools.forEach(sch => s.innerHTML += `<option value="${sch}">${sch}</option>`);
+      this.allSchools.forEach(sch => s.innerHTML += `<option value="${__esc(sch)}">${__esc(sch)}</option>`);
     }
   });
 };
@@ -6050,7 +6054,7 @@ const __parDb=getFirestore(),__parAuth=getAuth();
  function authScreen(mode='login'){let old=$('os-parent-auth');if(old)old.remove();let x=document.createElement('div');x.id='os-parent-auth';x.className='os-parent-auth';x.innerHTML='<div class="os-parent-box"><h2><i class="fas fa-user-friends" style="color:#6c5ce7"></i> Veli Girişi</h2><div class="os-parent-tabs"><button onclick="app.parentAuthForm(\'login\')">Giriş</button><button onclick="app.parentAuthForm(\'register\')">Kayıt</button></div><div id="os-parent-form"></div><button class="btn-danger" style="background:#888" onclick="document.getElementById(\'os-parent-auth\').remove()">Geri dön</button></div>';document.body.appendChild(x);app.parentAuthForm(mode)}
  function install(){if(!window.app||app.__parentInstalled)return false;app.__parentInstalled=true;
   app.openParentAuth=()=>authScreen('login');app.parentAuthForm=function(mode){let f=$('os-parent-form');if(mode==='register')f.innerHTML='<input id="par-student-email" type="email" placeholder="Öğrenci mail adresi"><input id="par-email" type="email" placeholder="Veli mail adresi"><input id="par-student-user" placeholder="Öğrenci kullanıcı adı"><input id="par-student-pass" type="password" placeholder="Öğrenci hesap şifresi"><input id="par-user" placeholder="Veli için kullanıcı adı"><input id="par-name" placeholder="Veli adı, soyadı"><input id="par-pass" type="password" placeholder="Velinin belirleyeceği şifre"><button class="btn-main" onclick="app.startParentRegister()">Doğrulama kodlarını gönder</button>';else f.innerHTML='<input id="par-login-student" placeholder="Öğrenci kullanıcı adı"><input id="par-login-student-pass" type="password" placeholder="Öğrenci şifresi"><input id="par-login-user" placeholder="Veli kullanıcı adı"><input id="par-login-pass" type="password" placeholder="Veli şifresi"><input id="par-security" inputmode="numeric" maxlength="4" placeholder="Öğrencinin 4 haneli güvenlik kodu (isteğe bağlı)"><small style="display:block;color:#888;margin:-5px 0 10px">Güvenlik kodu sonraki güncellemede aktif olacaktır.</small><button class="btn-main" onclick="app.parentLogin()">Veli olarak giriş yap</button>'};
-  app.startParentRegister=async function(){let su=$('par-student-user').value.trim(),se=$('par-student-email').value.trim(),sp=$('par-student-pass').value,pu=$('par-user').value.trim(),pe=$('par-email').value.trim(),pn=$('par-name').value.trim(),pp=$('par-pass').value;if(!su||!se||!sp||!pu||!pe||!pn||!pp)return this.toast('Bütün alanları doldurun.','error');try{let s=await getDoc(doc(__parDb,'users',su));if(!s.exists()||String(s.data().email||'').toLowerCase()!==se.toLowerCase()||!await okPass(s.data().password,sp))return this.toast('Öğrenci bilgileri doğrulanamadı.','error');if((await getDoc(doc(__parDb,'parents',pu))).exists())return this.toast('Bu veli kullanıcı adı kullanılıyor.','error');let sc=String(Math.floor(1000+Math.random()*9000)),pc=String(Math.floor(1000+Math.random()*9000));await app.__sendFirebaseVerification('service_9rbygdk','template_ygxjrhm',{to_email:se,code:sc});await app.__sendFirebaseVerification('service_9rbygdk','template_ygxjrhm',{to_email:pe,code:pc});this._parentPending={su,se,pu,pe,pn,pp,sc,pc,student:s.data()};let f=$('os-parent-form');f.innerHTML='<p><b>Öğrenci e-postasına gönderilen kod</b></p><input id="par-student-code" maxlength="4" inputmode="numeric" placeholder="Öğrenci doğrulama kodu"><p><b>Veli e-postasına gönderilen kod</b></p><input id="par-parent-code" maxlength="4" inputmode="numeric" placeholder="Veli doğrulama kodu"><button class="btn-main" onclick="app.finishParentRegister()">İki adresi doğrula</button>';this.toast('İki e-posta adresine de doğrulama kodu gönderildi.','success')}catch(e){console.error(e);this.toast('Doğrulama başlatılamadı: '+e.message,'error')}};
+  app.startParentRegister=async function(){let su=$('par-student-user').value.trim(),se=$('par-student-email').value.trim(),sp=$('par-student-pass').value,pu=$('par-user').value.trim(),pe=$('par-email').value.trim(),pn=$('par-name').value.trim(),pp=$('par-pass').value;if(!su||!se||!sp||!pu||!pe||!pn||!pp)return this.toast('Bütün alanları doldurun.','error');try{let s=await getDoc(doc(__parDb,'users',su));if(!s.exists()||String(s.data().email||'').toLowerCase()!==se.toLowerCase()||!await okPass(s.data().password,sp))return this.toast('Öğrenci bilgileri doğrulanamadı.','error');if((await getDoc(doc(__parDb,'parents',pu))).exists())return this.toast('Bu veli kullanıcı adı kullanılıyor.','error');let sc=__secureCode(4),pc=__secureCode(4);await app.__sendFirebaseVerification('service_9rbygdk','template_ygxjrhm',{to_email:se,code:sc});await app.__sendFirebaseVerification('service_9rbygdk','template_ygxjrhm',{to_email:pe,code:pc});this._parentPending={su,se,pu,pe,pn,pp,sc,pc,student:s.data()};let f=$('os-parent-form');f.innerHTML='<p><b>Öğrenci e-postasına gönderilen kod</b></p><input id="par-student-code" maxlength="4" inputmode="numeric" placeholder="Öğrenci doğrulama kodu"><p><b>Veli e-postasına gönderilen kod</b></p><input id="par-parent-code" maxlength="4" inputmode="numeric" placeholder="Veli doğrulama kodu"><button class="btn-main" onclick="app.finishParentRegister()">İki adresi doğrula</button>';this.toast('İki e-posta adresine de doğrulama kodu gönderildi.','success')}catch(e){console.error(e);this.toast('Doğrulama başlatılamadı: '+e.message,'error')}};
   app.finishParentRegister=async function(){let p=this._parentPending;if(!p)return;if($('par-student-code').value!==p.sc||$('par-parent-code').value!==p.pc)return this.toast('Doğrulama kodlarından biri hatalı.','error');await setDoc(doc(__parDb,'parents',p.pu),{username:p.pu,adSoyad:p.pn,email:p.pe,password:await hash(p.pp),studentUsername:p.su,studentEmail:p.se,school:p.student.school||'',grade:p.student.grade||'',section:p.student.section||'',studentVerified:true,parentVerified:true,createdAt:serverTimestamp()});this.toast('Veli hesabı oluşturuldu.','success');this.parentAuthForm('login')};
   app.parentLogin=async function(){let su=$('par-login-student').value.trim(),sp=$('par-login-student-pass').value,pu=$('par-login-user').value.trim(),pp=$('par-login-pass').value;try{let s=await getDoc(doc(__parDb,'users',su)),p=await getDoc(doc(__parDb,'parents',pu));if(!s.exists()||!p.exists()||p.data().studentUsername!==su||!await okPass(s.data().password,sp)||!await okPass(p.data().password,pp))return this.toast('Veli veya öğrenci giriş bilgileri hatalı.','error');this.parent={...p.data(),username:pu,student:{...s.data(),username:su}};await setDoc(doc(__parDb,'parents_lookup',__parAuth.currentUser.uid),{parentUsername:pu,studentUsername:su,updatedAt:serverTimestamp()},{merge:true});$('os-parent-auth').remove();this.openParentPanel()}catch(e){console.error(e);this.toast('Veli girişi yapılamadı: '+e.message,'error')}};
   app.openParentPanel=function(){let x=document.createElement('div');x.id='os-parent-app';x.className='os-parent-app';x.innerHTML='<div class="os-parent-head"><b>'+esc(this.parent.adSoyad)+'</b><button style="border:0;background:transparent;color:#fff" onclick="document.getElementById(\'os-parent-app\').remove()"><i class="fas fa-sign-out-alt"></i></button></div><main id="os-parent-main" class="os-parent-main"></main><nav class="os-parent-nav"><button onclick="app.parentPage(\'attendance\')"><i class="fas fa-clipboard-check"></i>Devamlılık</button><button onclick="app.parentPage(\'homework\')"><i class="fas fa-book"></i>Ödevler</button><button onclick="app.parentPage(\'exams\')"><i class="fas fa-file-alt"></i>Sınavlar</button><button onclick="app.parentPage(\'schedule\')"><i class="fas fa-calendar-alt"></i>Program</button></nav>';document.body.appendChild(x);this.parentPage('attendance')};
@@ -6205,7 +6209,7 @@ const __counVerifyDb=getFirestore();
     const codes=await getDocs(query(collection(__counVerifyDb,'registration_codes'),where('type','==','counselor'),where('code','==',code)));if(codes.empty)return this.toast('Rehber öğretmen kodu geçersiz veya kullanılmış.','error');
     const cd=codes.docs[0];
     this.tempUser={username,adSoyad:name,email,password:await sha(pass),school:cd.data().school||'',grade:'Tümü',section:'Tümü',isBlocked:false,isLeader:false,isTeacher:false,isMod:false,isAdmin:false,isCounselor:true,rank:'',rankColor:'#ff9f43',counselorCodeHash:await sha(code),emailVerified:false};
-    this.tempCodeIdToBurn=cd.id;this.tempAction='register';this.generatedCode=String(Math.floor(1000+Math.random()*9000));
+    this.tempCodeIdToBurn=cd.id;this.tempAction='register';this.generatedCode=__secureCode(4);
     await app.__sendFirebaseVerification('service_9rbygdk','template_ygxjrhm',{to_email:email,code:this.generatedCode});
     const auth=document.getElementById('os-counselor-auth');if(auth)auth.style.display='none';
     document.getElementById('verify-modal').classList.remove('hidden');
@@ -7405,7 +7409,7 @@ const mdDb=getFirestore();
 <style id="os-lab-card-style">
 .os-student-hub{grid-template-columns:repeat(2,minmax(0,320px))!important;gap:15px}.os-lab-card{position:relative;overflow:hidden;min-height:235px;margin:0!important;padding:24px!important;border:1px solid #68f0cb88!important;border-radius:25px!important;color:#fff!important;background:linear-gradient(135deg,#063b45,#087f5b,#176b87,#063b45)!important;background-size:300% 300%!important;box-shadow:0 16px 38px #087f5b44!important;animation:osLabFlow 7s ease infinite!important}.os-lab-card:before{content:"";position:absolute;inset:-40%;background:repeating-linear-gradient(90deg,transparent 0 35px,#7fffd415 36px 38px);transform:rotate(25deg);animation:osLabCircuit 8s linear infinite}.os-lab-card i,.os-lab-card span,.os-lab-card small{position:relative;z-index:1;display:block}.os-lab-card i{font-size:58px;margin-bottom:18px}.os-lab-card span{font-size:25px;font-weight:900}.os-lab-card small{font-size:12px;margin-top:8px;opacity:.88}@keyframes osLabFlow{50%{background-position:100% 50%}}@keyframes osLabCircuit{to{transform:translateX(90px) rotate(25deg)}}.os-lab-embed{display:block;width:100%;height:calc(100vh - 145px);min-height:520px;border:0;border-radius:16px;background:#07101c}@media(max-width:600px){.os-student-hub{grid-template-columns:1fr!important}.os-lab-shell{position:fixed;inset:0;z-index:22000;background:#07101c}.os-lab-shell .os-game-embed-head{position:absolute;z-index:2;top:5px;left:5px;margin:0}.os-lab-shell .os-game-embed-head b{display:none}.os-lab-shell .os-lab-embed{width:100vw;height:100dvh;min-height:0;border-radius:0}}
 </style><script id="os-experiment-lab-integration">(function(){const LAB='PCFkb2N0eXBlIGh0bWw+PGh0bWwgbGFuZz0idHIiPjxoZWFkPjxtZXRhIGNoYXJzZXQ9InV0Zi04Ij48bWV0YSBuYW1lPSJ2aWV3cG9ydCIgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLGluaXRpYWwtc2NhbGU9MSx2aWV3cG9ydC1maXQ9Y292ZXIsdXNlci1zY2FsYWJsZT1ubyI+PHRpdGxlPk9LVUwrIERlbmV5IEFsYW7EsTwvdGl0bGU+PHN0eWxlPgoqe2JveC1zaXppbmc6Ym9yZGVyLWJveDstd2Via2l0LXRhcC1oaWdobGlnaHQtY29sb3I6dHJhbnNwYXJlbnR9aHRtbCxib2R5e21hcmdpbjowO3dpZHRoOjEwMCU7aGVpZ2h0OjEwMCU7b3ZlcmZsb3c6aGlkZGVuO2ZvbnQtZmFtaWx5OnN5c3RlbS11aSxTZWdvZSBVSSxzYW5zLXNlcmlmO2JhY2tncm91bmQ6IzA3MTAxYztjb2xvcjojZWFmNGZmfS5hcHB7aGVpZ2h0OjEwMCU7ZGlzcGxheTpncmlkO2dyaWQtdGVtcGxhdGUtY29sdW1uczoyMjBweCAxZnIgMTcwcHg7Z3JpZC10ZW1wbGF0ZS1yb3dzOjU0cHggMWZyO2JhY2tncm91bmQ6cmFkaWFsLWdyYWRpZW50KGNpcmNsZSBhdCA1MCUgMTEwJSwjMTIzOTVlLCMwNzEwMWMgNjAlKX1oZWFkZXJ7Z3JpZC1jb2x1bW46MS8tMTtkaXNwbGF5OmZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2dhcDoxMHB4O3BhZGRpbmc6N3B4IDEycHg7YmFja2dyb3VuZDojMGMxOTI5O2JvcmRlci1ib3R0b206MXB4IHNvbGlkICMyODQzNWZ9aGVhZGVyIGJ7Zm9udC1zaXplOjE1cHh9aGVhZGVyIHNtYWxse2NvbG9yOiM4OGEyYmR9LmJhY2ssLnJ1biwuY2xlYXJ7Ym9yZGVyOjFweCBzb2xpZCAjM2M2NjhiO2JvcmRlci1yYWRpdXM6MTBweDtiYWNrZ3JvdW5kOiMxMjI3NDA7Y29sb3I6I2ZmZjtwYWRkaW5nOjlweCAxMnB4O2ZvbnQtd2VpZ2h0OjgwMH0ucnVue21hcmdpbi1sZWZ0OmF1dG87YmFja2dyb3VuZDojMDg3ZjViO2JvcmRlci1jb2xvcjojMmRkNGE1fS5ydW4uc3RvcHtiYWNrZ3JvdW5kOiNiOTM4Mzg7Ym9yZGVyLWNvbG9yOiNmZjZiNmJ9LmNsZWFye2JhY2tncm91bmQ6IzU5MzQ1Mn0ucGFuZWx7cGFkZGluZzoxMnB4O2JhY2tncm91bmQ6IzBiMTcyNjtib3JkZXItcmlnaHQ6MXB4IHNvbGlkICMyNDNiNTI7b3ZlcmZsb3c6YXV0b30ucGFuZWwgaDMsLnBhbGV0dGUgaDN7Zm9udC1zaXplOjEzcHg7bWFyZ2luOjAgMCAxMHB4fS5lbXB0eXtmb250LXNpemU6MTJweDtjb2xvcjojODI5OWIwO2xpbmUtaGVpZ2h0OjEuNX0uZmllbGR7cG9zaXRpb246cmVsYXRpdmU7b3ZlcmZsb3c6aGlkZGVuO2JhY2tncm91bmQtY29sb3I6IzA4MTExZDtiYWNrZ3JvdW5kLWltYWdlOmxpbmVhci1ncmFkaWVudCgjMTkzMDRhNTUgMXB4LHRyYW5zcGFyZW50IDFweCksbGluZWFyLWdyYWRpZW50KDkwZGVnLCMxOTMwNGE1NSAxcHgsdHJhbnNwYXJlbnQgMXB4KTtiYWNrZ3JvdW5kLXNpemU6MjRweCAyNHB4O3RvdWNoLWFjdGlvbjpub25lfS5wYWxldHRle3BhZGRpbmc6MTBweDtiYWNrZ3JvdW5kOiMwYjE3MjY7Ym9yZGVyLWxlZnQ6MXB4IHNvbGlkICMyNDNiNTI7b3ZlcmZsb3c6YXV0b30ucGFydHt3aWR0aDoxMDAlO21hcmdpbjowIDAgOHB4O3BhZGRpbmc6OHB4O2JvcmRlcjoxcHggc29saWQgIzJhNDk2Njtib3JkZXItcmFkaXVzOjEycHg7YmFja2dyb3VuZDpsaW5lYXItZ3JhZGllbnQoMTQ1ZGVnLCMxNTJhNDAsIzBkMWMyZCk7Y29sb3I6I2ZmZjt0ZXh0LWFsaWduOmxlZnQ7Zm9udC1zaXplOjExcHg7Zm9udC13ZWlnaHQ6ODAwfS5wYXJ0IHN2Z3tkaXNwbGF5OmJsb2NrO3dpZHRoOjc2cHg7aGVpZ2h0OjQzcHg7bWFyZ2luOmF1dG99LmNvbXBvbmVudHtwb3NpdGlvbjphYnNvbHV0ZTt3aWR0aDoxMTJweDtoZWlnaHQ6NzhweDt0cmFuc2Zvcm06dHJhbnNsYXRlKC01MCUsLTUwJSk7dXNlci1zZWxlY3Q6bm9uZTt0b3VjaC1hY3Rpb246bm9uZTtmaWx0ZXI6ZHJvcC1zaGFkb3coMCA1cHggNXB4ICMwMDA4KX0uY29tcG9uZW50LnNlbGVjdGVke291dGxpbmU6MnB4IHNvbGlkICM0YWM3ZmY7Ym9yZGVyLXJhZGl1czoxMHB4fS5jb21wb25lbnQgc3Zne3dpZHRoOjEwMCU7aGVpZ2h0OjEwMCU7b3ZlcmZsb3c6dmlzaWJsZX0udGVybWluYWx7cG9zaXRpb246YWJzb2x1dGU7d2lkdGg6MThweDtoZWlnaHQ6MThweDtib3JkZXI6M3B4IHNvbGlkICNkY2VjZmY7Ym9yZGVyLXJhZGl1czo1MCU7dG9wOjUwJTt0cmFuc2Zvcm06dHJhbnNsYXRlKC01MCUsLTUwJSk7ei1pbmRleDo1O2JveC1zaGFkb3c6MCAwIDdweCAjMDAwO2JhY2tncm91bmQ6Izc3N30udGVybWluYWx7bGVmdDozcHg7YmFja2dyb3VuZDojOGQ5YWE4O3BhZGRpbmc6MH0udGVybWluYWwuaTF7bGVmdDpjYWxjKDEwMCUgLSAzcHgpfS50ZXJtaW5hbC5wbHVze2JhY2tncm91bmQ6I2RmMzkzOX0udGVybWluYWwubWludXN7YmFja2dyb3VuZDojMjUyYzM1fS53aXJle3BvaW50ZXItZXZlbnRzOnN0cm9rZTtjdXJzb3I6cG9pbnRlcn0ud2lyZS5mcmVle3N0cm9rZTojZDlhNjJlfS5idXJudCBzdmd7ZmlsdGVyOmdyYXlzY2FsZSgxKSBicmlnaHRuZXNzKC40NSl9LmJ1cm50OjphZnRlcntjb250ZW50OidZQU5ESSc7cG9zaXRpb246YWJzb2x1dGU7bGVmdDo1MCU7dG9wOi02cHg7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoLTUwJSk7Zm9udC1zaXplOjExcHg7Zm9udC13ZWlnaHQ6OTAwO2NvbG9yOiNmZjdiNWN9LnRlcm1pbmFsLnNpZ25hbHtiYWNrZ3JvdW5kOiNlMmE4MmJ9LnRlcm1pbmFsLnBlbmRpbmd7Ym94LXNoYWRvdzowIDAgMCA1cHggIzRhYzdmZjg4LDAgMCAxNXB4ICM0YWM3ZmZ9LndpcmUtbGF5ZXJ7cG9zaXRpb246YWJzb2x1dGU7aW5zZXQ6MDt3aWR0aDoxMDAlO2hlaWdodDoxMDAlO3BvaW50ZXItZXZlbnRzOm5vbmV9LndpcmV7ZmlsbDpub25lO3N0cm9rZTojZTM0YzRjO3N0cm9rZS13aWR0aDo1O3N0cm9rZS1saW5lY2FwOnJvdW5kO2ZpbHRlcjpkcm9wLXNoYWRvdygwIDJweCAycHggIzAwMCl9LndpcmUubmVne3N0cm9rZTojMjczMTNjfS53aXJlLmxpdmV7ZmlsdGVyOmRyb3Atc2hhZG93KDAgMCA1cHggIzczZGNmZil9bGFiZWx7ZGlzcGxheTpibG9jaztmb250LXNpemU6MTFweDtjb2xvcjojOWJiMGM2O21hcmdpbjoxMHB4IDAgNHB4fWlucHV0LHNlbGVjdHt3aWR0aDoxMDAlO3BhZGRpbmc6OXB4O2JvcmRlcjoxcHggc29saWQgIzMxNTE2ZTtib3JkZXItcmFkaXVzOjlweDtiYWNrZ3JvdW5kOiMwZDIwMzM7Y29sb3I6I2ZmZn0udmFsdWV7Zm9udC1zaXplOjEycHg7Y29sb3I6IzY5ZGRmZjtmb250LXdlaWdodDo4MDB9Lndhcm5pbmd7cGFkZGluZzo4cHg7Ym9yZGVyLXJhZGl1czo5cHg7YmFja2dyb3VuZDojNmEzNDFjO2NvbG9yOiNmZmQ3YmI7Zm9udC1zaXplOjExcHg7bWFyZ2luLXRvcDoxMHB4fS5zdGF0dXN7cG9zaXRpb246YWJzb2x1dGU7bGVmdDoxMnB4O2JvdHRvbToxMnB4O3JpZ2h0OjEycHg7cGFkZGluZzo4cHggMTBweDtib3JkZXI6MXB4IHNvbGlkICMyZDRjNjg7Ym9yZGVyLXJhZGl1czoxMHB4O2JhY2tncm91bmQ6IzA5MTYyNWRkO2NvbG9yOiM5YmIzYzk7Zm9udC1zaXplOjExcHg7cG9pbnRlci1ldmVudHM6bm9uZX0ucm90YXRle2Rpc3BsYXk6bm9uZTtwb3NpdGlvbjpmaXhlZDtpbnNldDowO3otaW5kZXg6OTk5O2JhY2tncm91bmQ6IzA3MTAxYzthbGlnbi1pdGVtczpjZW50ZXI7anVzdGlmeS1jb250ZW50OmNlbnRlcjt0ZXh0LWFsaWduOmNlbnRlcjtwYWRkaW5nOjMwcHh9LnJvdGF0ZSBie2ZvbnQtc2l6ZToyMnB4fS5idWxiLWdsb3d7b3BhY2l0eTowO3RyYW5zaXRpb246LjJzfS5idXp6ZXItb257YW5pbWF0aW9uOmJ1enogLjA4cyBsaW5lYXIgaW5maW5pdGUgYWx0ZXJuYXRlfUBrZXlmcmFtZXMgYnV6ent0b3t0cmFuc2Zvcm06dHJhbnNsYXRlKC01MCUsLTUwJSkgcm90YXRlKDFkZWcpfX1AbWVkaWEobWF4LXdpZHRoOjgwMHB4KSBhbmQgKG9yaWVudGF0aW9uOnBvcnRyYWl0KXsucm90YXRle2Rpc3BsYXk6ZmxleH19QG1lZGlhKG1heC13aWR0aDo4MDBweCkgYW5kIChvcmllbnRhdGlvbjpsYW5kc2NhcGUpey5hcHB7Z3JpZC10ZW1wbGF0ZS1jb2x1bW5zOjE3NXB4IDFmciAxMzVweDtncmlkLXRlbXBsYXRlLXJvd3M6NDZweCAxZnJ9LnBhbmVsLC5wYWxldHRle3BhZGRpbmc6OHB4fS5jb21wb25lbnR7d2lkdGg6OTRweDtoZWlnaHQ6NjZweH1oZWFkZXJ7cGFkZGluZzo1cHggOHB4fS5wYXJ0e3BhZGRpbmc6NHB4O21hcmdpbi1ib3R0b206NXB4fS5wYXJ0IHN2Z3toZWlnaHQ6MzBweH0uc3RhdHVze2JvdHRvbTo2cHh9LmJhY2ssLnJ1biwuY2xlYXJ7cGFkZGluZzo3cHggOXB4fX0KLndpcmUuc2Vse3N0cm9rZS13aWR0aDo4fS53aXJlLmdob3N0e3N0cm9rZTojNGFjN2ZmO3N0cm9rZS1kYXNoYXJyYXk6OSA4O29wYWNpdHk6Ljc1O3BvaW50ZXItZXZlbnRzOm5vbmV9LmhpdHtmaWxsOm5vbmU7c3Ryb2tlOnRyYW5zcGFyZW50O3N0cm9rZS13aWR0aDoyMjtwb2ludGVyLWV2ZW50czpzdHJva2U7Y3Vyc29yOnBvaW50ZXJ9Lmtub3R7ZmlsbDojZmZmO3N0cm9rZTojNGFjN2ZmO3N0cm9rZS13aWR0aDozO3BvaW50ZXItZXZlbnRzOmFsbDtjdXJzb3I6bW92ZX0ud2lyZS1sYXllcnt6LWluZGV4OjR9LmNvbXBvbmVudCAudGVybWluYWx7ei1pbmRleDo2fS53YmFye3Bvc2l0aW9uOmFic29sdXRlO3RvcDo4cHg7bGVmdDo1MCU7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoLTUwJSk7ei1pbmRleDoyMDtkaXNwbGF5Om5vbmU7Z2FwOjZweDt3aGl0ZS1zcGFjZTpub3dyYXB9LndiYXIgYnV0dG9ue2JvcmRlcjoxcHggc29saWQgIzNjNjY4Yjtib3JkZXItcmFkaXVzOjEwcHg7YmFja2dyb3VuZDojMTIyNzQwO2NvbG9yOiNmZmY7cGFkZGluZzo5cHggMTJweDtmb250LXdlaWdodDo4MDB9LmJvb206OmJlZm9yZXtjb250ZW50Oifwn5KlJztwb3NpdGlvbjphYnNvbHV0ZTtsZWZ0OjUwJTt0b3A6MTAlO2ZvbnQtc2l6ZTo0NHB4O3BvaW50ZXItZXZlbnRzOm5vbmU7ei1pbmRleDo5O2FuaW1hdGlvbjpib29tIDEuMnMgZm9yd2FyZHN9QGtleWZyYW1lcyBib29tezAle3RyYW5zZm9ybTp0cmFuc2xhdGVYKC01MCUpIHNjYWxlKC4zKX00MCV7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoLTUwJSkgc2NhbGUoMS40KX0xMDAle3RyYW5zZm9ybTp0cmFuc2xhdGUoLTUwJSwtMzBweCkgc2NhbGUoMSk7b3BhY2l0eTowfX0uc3dhdGNoe3dpZHRoOjI4cHg7aGVpZ2h0OjI4cHg7Ym9yZGVyLXJhZGl1czo1MCU7Ym9yZGVyOjJweCBzb2xpZCAjZmZmO21hcmdpbjowIDZweCA2cHggMH08L3N0eWxlPjwvaGVhZD48Ym9keT48ZGl2IGNsYXNzPSJyb3RhdGUiPjxkaXY+PGI+VGVsZWZvbnUgeWF0YXkgw6dldmlyaW48L2I+PHA+RGVuZXkgYWxhbsSxIG1vYmlsZGUgeWF0YXkga3VsbGFuxLFtIGnDp2luIHRhc2FybGFubcSxxZ90xLFyLjwvcD48L2Rpdj48L2Rpdj48ZGl2IGNsYXNzPSJhcHAiPjxoZWFkZXI+PGJ1dHRvbiBjbGFzcz0iYmFjayIgb25jbGljaz0icGFyZW50LnBvc3RNZXNzYWdlKCdva3VsbmV0LWNsb3NlLWxhYicsJyonKSI+R2VyaTwvYnV0dG9uPjxkaXY+PGI+RGVuZXkgQWxhbsSxPC9iPjxicj48c21hbGw+VGVtZWwgZG/En3J1IGFrxLFtIGRldnJlIHNpbcO8bGF0w7Zyw7w8L3NtYWxsPjwvZGl2PjxidXR0b24gY2xhc3M9InJ1biIgaWQ9InJ1biIgb25jbGljaz0idG9nZ2xlUnVuKCkiPkJhxZ9sYXQ8L2J1dHRvbj48YnV0dG9uIGNsYXNzPSJjbGVhciIgb25jbGljaz0iY2xlYXJBbGwoKSI+VGVtaXpsZTwvYnV0dG9uPjwvaGVhZGVyPjxhc2lkZSBjbGFzcz0icGFuZWwiPjxoMz5FbGVtYW4gRGV0YXlsYXLEsTwvaDM+PGRpdiBpZD0iZGV0YWlscyIgY2xhc3M9ImVtcHR5Ij5CaXIgZGV2cmUgZWxlbWFuxLEgc2XDp2luLiBFbGVtYW5sYXLEsSBzw7xyw7xrbGV5ZWJpbGlyLCB1w6dsYXJhIGRva3VuYXJhayBrYWJsbyBiYcSfbGF5YWJpbGlyc2luaXouPC9kaXY+PC9hc2lkZT48bWFpbiBjbGFzcz0iZmllbGQiIGlkPSJmaWVsZCI+PHN2ZyBjbGFzcz0id2lyZS1sYXllciIgaWQ9IndpcmVzIj48L3N2Zz48ZGl2IGNsYXNzPSJ3YmFyIiBpZD0id2JhciI+PGJ1dHRvbiBpZD0id3VuZG8iPuKGtiBLw7bFn2V5aSBnZXJpIGFsPC9idXR0b24+PGJ1dHRvbiBpZD0id2NhbmNlbCI+4pyVIMSwcHRhbDwvYnV0dG9uPjwvZGl2PjxkaXYgY2xhc3M9InN0YXR1cyIgaWQ9InN0YXR1cyI+RGV2cmUgZHVyZHVydWxkdS4gRWxlbWFubGFyxLEgeWVybGXFn3RpcmluIHZlIGJhxJ9sYW50xLFsYXLEsSB0YW1hbWxhecSxbi48L2Rpdj48L21haW4+PGFzaWRlIGNsYXNzPSJwYWxldHRlIj48aDM+RGV2cmUgRWxlbWFubGFyxLE8L2gzPjxkaXYgaWQ9InBhbGV0dGUiPjwvZGl2PjwvYXNpZGU+PC9kaXY+PHNjcmlwdD4KY29uc3QgdHlwZXM9e2JhdHRlcnk6e25hbWU6J1BpbCcsdGVybTpbJ21pbnVzJywncGx1cyddLGRlZmF1bHRzOnt2b2x0YWdlOjN9LGRyYXc6dj0+YDxzdmcgdmlld0JveD0iMCAwIDExMiA3OCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiYXQiIHgyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjMjIyIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2JiYzNjYSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzRiNTU1ZCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjcyIiBoZWlnaHQ9IjQwIiByeD0iOCIgZmlsbD0idXJsKCNiYXQpIiBzdHJva2U9IiNkY2UzZTgiLz48cmVjdCB4PSI5MSIgeT0iMzEiIHdpZHRoPSI4IiBoZWlnaHQ9IjE4IiByeD0iMiIgZmlsbD0iI2UyZTdlYiIvPjx0ZXh0IHg9IjU2IiB5PSI0NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzE3MjAyYSIgZm9udC13ZWlnaHQ9IjkwMCI+JHt2LnZvbHRhZ2V9IFY8L3RleHQ+PHRleHQgeD0iMTIiIHk9IjQ1IiBmaWxsPSIjZmZmIj7iiJI8L3RleHQ+PHRleHQgeD0iOTkiIHk9IjI3IiBmaWxsPSIjZmZmIj4rPC90ZXh0Pjwvc3ZnPmB9LGJ1bGI6e25hbWU6J0FtcHVsJyx0ZXJtOlsncGluJywncGluJ10sZGVmYXVsdHM6e3Bvd2VyOjEscmF0ZWQ6M30sZHJhdzp2PT5gPHN2ZyB2aWV3Qm94PSIwIDAgMTEyIDc4Ij48Y2lyY2xlIGNsYXNzPSJidWxiLWdsb3ciIGN4PSI1NiIgY3k9IjMxIiByPSIyOCIgZmlsbD0iI2ZmZTM2Yjg4Ii8+PHBhdGggZD0iTTQwIDI5YTE2IDE2IDAgMSAxIDMyIDBjMCAxMC05IDEzLTEwIDIySDUwYy0xLTktMTAtMTItMTAtMjIiIGZpbGw9IiNkY2VlZmY2NiIgc3Ryb2tlPSIjZDhlYWZmIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNNDggNTJoMTZtLTE1IDZoMTQiIHN0cm9rZT0iIzhhOTI5OCIgc3Ryb2tlLXdpZHRoPSI1Ii8+PHBhdGggZD0iTTQ4IDMzbDggOCA4LTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZDM0ZSIgc3Ryb2tlLXdpZHRoPSIzIi8+PC9zdmc+YH0scmVzaXN0b3I6e25hbWU6J0RpcmVuw6cnLHRlcm06WydwaW4nLCdwaW4nXSxkZWZhdWx0czp7cmVzaXN0YW5jZToyMjAsd2F0dDouMjV9LGRyYXc6dj0+Jzxzdmcgdmlld0JveD0iMCAwIDExMiA3OCI+PHBhdGggZD0iTTMgMzloMjVtNTYgMGgyNSIgc3Ryb2tlPSIjYjhjNWQxIiBzdHJva2Utd2lkdGg9IjQiLz48cmVjdCB4PSIyNyIgeT0iMjciIHdpZHRoPSI1OCIgaGVpZ2h0PSIyNCIgcng9IjgiIGZpbGw9IiNkOWI0NzciIHN0cm9rZT0iIzkxNmUzZiIvPicrcmVzaXN0b3JCYW5kcyh2LnJlc2lzdGFuY2UpLm1hcCgoYyxpKT0+JzxyZWN0IHg9IicrKDM3K2kqMTEpKyciIHk9IjI3IiB3aWR0aD0iNSIgaGVpZ2h0PSIyNCIgZmlsbD0iJytjKyciLz4nKS5qb2luKCcnKSsnPC9zdmc+J30sc3dpdGNoOntuYW1lOidBbmFodGFyJyx0ZXJtOlsncGluJywncGluJ10sZGVmYXVsdHM6e2Nsb3NlZDpmYWxzZX0sZHJhdzp2PT5gPHN2ZyB2aWV3Qm94PSIwIDAgMTEyIDc4Ij48cmVjdCB4PSIxNCIgeT0iMjUiIHdpZHRoPSI4NCIgaGVpZ2h0PSIzNSIgcng9IjgiIGZpbGw9IiMyODM4NDciIHN0cm9rZT0iIzgwOTRhNSIvPjxjaXJjbGUgY3g9IjMxIiBjeT0iNDMiIHI9IjYiIGZpbGw9IiNjY2Q3ZGYiLz48Y2lyY2xlIGN4PSI4MSIgY3k9IjQzIiByPSI2IiBmaWxsPSIjY2NkN2RmIi8+PHBhdGggZD0iTTMxIDQwTCR7di5jbG9zZWQ/JzgxIDQwJzonNzMgMjInfSIgc3Ryb2tlPSIjZTdiYjU1IiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPmB9LGJ1dHRvbjp7bmFtZTonQnV0b24nLHRlcm06WydwaW4nLCdwaW4nXSxkZWZhdWx0czp7Y2xvc2VkOmZhbHNlfSxkcmF3OnY9PmA8c3ZnIHZpZXdCb3g9IjAgMCAxMTIgNzgiPjxyZWN0IHg9IjIyIiB5PSIzMCIgd2lkdGg9IjY4IiBoZWlnaHQ9IjMzIiByeD0iOCIgZmlsbD0iIzI1Mzc0NiIgc3Ryb2tlPSIjNzU4OTliIi8+PGNpcmNsZSBjbGFzcz0icHJlc3MiIHN0eWxlPSJjdXJzb3I6cG9pbnRlciIgY3g9IjU2IiBjeT0iMjgiIHI9IjE4IiBmaWxsPSIke3YuY2xvc2VkPycjOTIyJzonI2Q5NDE0MSd9IiBzdHJva2U9IiNmZjg1ODUiIHN0cm9rZS13aWR0aD0iMyIvPjxyZWN0IHg9IjMzIiB5PSI2MiIgd2lkdGg9IjgiIGhlaWdodD0iMTEiIGZpbGw9IiNiYmIiLz48cmVjdCB4PSI3MSIgeT0iNjIiIHdpZHRoPSI4IiBoZWlnaHQ9IjExIiBmaWxsPSIjYmJiIi8+PC9zdmc+YH0sYnV6emVyOntuYW1lOidCdXp6ZXInLHRlcm06WydtaW51cycsJ3BsdXMnXSxkZWZhdWx0czp7ZnJlcXVlbmN5OjEwMDAsdm9sdW1lOjUwfSxkcmF3OnY9PmA8c3ZnIHZpZXdCb3g9IjAgMCAxMTIgNzgiPjxlbGxpcHNlIGN4PSI1NiIgY3k9IjQzIiByeD0iMzUiIHJ5PSIyNCIgZmlsbD0iIzE3MWQyMyIgc3Ryb2tlPSIjNTM2MTZkIiBzdHJva2Utd2lkdGg9IjMiLz48ZWxsaXBzZSBjeD0iNTYiIGN5PSIzNCIgcng9IjI2IiByeT0iMTgiIGZpbGw9IiMyNDJkMzUiLz48Y2lyY2xlIGN4PSI1NiIgY3k9IjMxIiByPSI3IiBmaWxsPSIjMDgwYjBlIi8+PHRleHQgeD0iNTYiIHk9IjY3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjYmVjYmQ0IiBmb250LXNpemU9IjkiPkJVWlpFUjwvdGV4dD48L3N2Zz5gfSxsZWQ6e25hbWU6J0xFRCcsdGVybTpbJ21pbnVzJywncGx1cyddLGRlZmF1bHRzOntjb2xvcjonI2ZmMzQzNCd9LGRyYXc6dj0+YDxzdmcgdmlld0JveD0iMCAwIDExMiA3OCI+PGNpcmNsZSBjbGFzcz0iYnVsYi1nbG93IiBjeD0iNTYiIGN5PSIyNyIgcj0iMjUiIGZpbGw9IiR7di5jb2xvcn02NiIvPjxwYXRoIGQ9Ik00MiAzMGExNCAxNCAwIDAgMSAyOCAwdjE2SDQyeiIgZmlsbD0iJHt2LmNvbG9yfSIgc3Ryb2tlPSIjZmZkZWRlIi8+PHBhdGggZD0iTTQ4IDQ2djI2bTE2LTI2djI2IiBzdHJva2U9IiNjYmQ3ZGYiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik00NSA0MmgyMiIgc3Ryb2tlPSIjZmZmOCIvPjwvc3ZnPmB9fTsKbGV0IGNvbXBzPVtdLGxpbmtzPVtdLHNlbGVjdGVkPW51bGwscGVuZGluZz1udWxsLHJ1bm5pbmc9ZmFsc2UsaWRuPTAsYXVkaW89bnVsbDtjb25zdCBmaWVsZD1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnZmllbGQnKSx3aXJlU3ZnPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd3aXJlcycpOwpmdW5jdGlvbiBtaW5pKHR5cGUpe2xldCB0PXR5cGVzW3R5cGVdLHY9ey4uLnQuZGVmYXVsdHN9O3JldHVybmA8YnV0dG9uIGNsYXNzPSJwYXJ0IiBvbmNsaWNrPSJhZGRDb21wKCcke3R5cGV9JykiPiR7dC5kcmF3KHYpfSR7dC5uYW1lfTwvYnV0dG9uPmB9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3BhbGV0dGUnKS5pbm5lckhUTUw9T2JqZWN0LmtleXModHlwZXMpLm1hcChtaW5pKS5qb2luKCcnKTsKZnVuY3Rpb24gcmVzaXN0b3JCYW5kcyhyKXtsZXQgY29sb3JzPVsnIzAwMCcsJyM3YjNmMDAnLCcjZTMzJywnI2Y2MCcsJyNlZDAnLCcjMmE0JywnIzI2YycsJyM4MjUwYTgnLCcjNzc3JywnI2ZmZiddO3I9TWF0aC5tYXgoMTAsTWF0aC5yb3VuZChyKSk7bGV0IHM9U3RyaW5nKHIpLGE9K3NbMF0sYj0rKHNbMV18fDApLG09TWF0aC5tYXgoMCxzLmxlbmd0aC0yKTtyZXR1cm5bY29sb3JzW2FdLGNvbG9yc1tiXSxjb2xvcnNbTWF0aC5taW4oOSxtKV0sJyNkNGFmMzcnXX0KZnVuY3Rpb24gYWRkQ29tcCh0eXBlKXtsZXQgcj1maWVsZC5nZXRCb3VuZGluZ0NsaWVudFJlY3QoKSxjPXtpZDonYycrKCsraWRuKSx0eXBlLHg6TWF0aC5tYXgoNzAsTWF0aC5taW4oci53aWR0aC03MCxyLndpZHRoLzIrKE1hdGgucmFuZG9tKCktLjUpKjEyMCkpLHk6TWF0aC5tYXgoNjUsTWF0aC5taW4oci5oZWlnaHQtODAsci5oZWlnaHQvMisoTWF0aC5yYW5kb20oKS0uNSkqMTAwKSksdjp7Li4udHlwZXNbdHlwZV0uZGVmYXVsdHN9fTtjb21wcy5wdXNoKGMpO3JlbmRlcigpO3NlbGVjdChjLmlkKX0KZnVuY3Rpb24gcmVuZGVyKCl7ZmllbGQucXVlcnlTZWxlY3RvckFsbCgnLmNvbXBvbmVudCcpLmZvckVhY2goeD0+eC5yZW1vdmUoKSk7Zm9yKGxldCBjIG9mIGNvbXBzKXtsZXQgZT1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCdkaXYnKTtlLmNsYXNzTmFtZT0nY29tcG9uZW50JztlLmlkPWMuaWQ7ZS5zdHlsZS5sZWZ0PWMueCsncHgnO2Uuc3R5bGUudG9wPWMueSsncHgnO2UuaW5uZXJIVE1MPSc8ZGl2IGNsYXNzPSJhcnQiIHN0eWxlPSJ3aWR0aDoxMDAlO2hlaWdodDoxMDAlIj4nK3R5cGVzW2MudHlwZV0uZHJhdyhjLnYpKyc8L2Rpdj4nK3R5cGVzW2MudHlwZV0udGVybS5tYXAoKHQsaSk9PmA8YnV0dG9uIGNsYXNzPSJ0ZXJtaW5hbCBpJHtpfSAke3R9ICR7cGVuZGluZz8uaWQ9PT1jLmlkJiZwZW5kaW5nLmk9PT1pPydwZW5kaW5nJzonJ30iIGFyaWEtbGFiZWw9IiR7dH0iIGRhdGEtaT0iJHtpfSI+PC9idXR0b24+YCkuam9pbignJyk7ZS5vbmNsaWNrPXg9PntpZigheC50YXJnZXQuY2xhc3NMaXN0LmNvbnRhaW5zKCd0ZXJtaW5hbCcpKXNlbGVjdChjLmlkKX07ZS5xdWVyeVNlbGVjdG9yQWxsKCcudGVybWluYWwnKS5mb3JFYWNoKHg9Pngub25jbGljaz1ldj0+e2V2LnN0b3BQcm9wYWdhdGlvbigpO3Rlcm1pbmFsKGMuaWQsK3guZGF0YXNldC5pKX0pO2RyYWcoZSxjKTtmaWVsZC5hcHBlbmRDaGlsZChlKX1kZXRhaWxzKCk7c2ltdWxhdGUoKX0KbGV0IGhlbGQ9bnVsbDsKZnVuY3Rpb24gcHJlc3MoYyxvbil7Yy52LmNsb3NlZD1vbjtsZXQgYT1kb2N1bWVudC5xdWVyeVNlbGVjdG9yKCcjJytjLmlkKycgLmFydCcpO2lmKGEpYS5pbm5lckhUTUw9dHlwZXNbYy50eXBlXS5kcmF3KGMudik7ZGV0YWlscygpO3NpbXVsYXRlKCl9CmZ1bmN0aW9uIHJlbGVhc2UoKXtpZihoZWxkKXtsZXQgYz1oZWxkO2hlbGQ9bnVsbDtwcmVzcyhjLGZhbHNlKX19CmFkZEV2ZW50TGlzdGVuZXIoJ3BvaW50ZXJ1cCcscmVsZWFzZSk7YWRkRXZlbnRMaXN0ZW5lcigncG9pbnRlcmNhbmNlbCcscmVsZWFzZSk7CmZ1bmN0aW9uIGRyYWcoZSxjKXtsZXQgc3RhcnQ9bnVsbDtlLm9ucG9pbnRlcmRvd249ZXY9PntpZihldi50YXJnZXQuY2xhc3NMaXN0LmNvbnRhaW5zKCd0ZXJtaW5hbCcpKXJldHVybjtpZihjLnR5cGU9PT0nYnV0dG9uJyYmZXYudGFyZ2V0LmNsYXNzTGlzdC5jb250YWlucygncHJlc3MnKSl7aGVsZD1jO3ByZXNzKGMsdHJ1ZSk7cmV0dXJufXN0YXJ0PXt4OmV2LmNsaWVudFgseTpldi5jbGllbnRZLGN4OmMueCxjeTpjLnl9O2Uuc2V0UG9pbnRlckNhcHR1cmUoZXYucG9pbnRlcklkKX07ZS5vbnBvaW50ZXJtb3ZlPWV2PT57aWYoIXN0YXJ0KXJldHVybjtsZXQgcj1maWVsZC5nZXRCb3VuZGluZ0NsaWVudFJlY3QoKTtjLng9TWF0aC5tYXgoNTYsTWF0aC5taW4oci53aWR0aC01NixzdGFydC5jeCtldi5jbGllbnRYLXN0YXJ0LngpKTtjLnk9TWF0aC5tYXgoNDUsTWF0aC5taW4oci5oZWlnaHQtNTUsc3RhcnQuY3krZXYuY2xpZW50WS1zdGFydC55KSk7ZS5zdHlsZS5sZWZ0PWMueCsncHgnO2Uuc3R5bGUudG9wPWMueSsncHgnO2RyYXdXaXJlcygpfTtlLm9ucG9pbnRlcnVwPSgpPT5zdGFydD1udWxsfQpsZXQgd3NlbD1udWxsLG1vdXNlPW51bGwsa25vdD1udWxsOwpmdW5jdGlvbiB0ZXJtaW5hbChpZCxpKXt3c2VsPW51bGw7aWYoIXBlbmRpbmcpe3BlbmRpbmc9e2lkLGkscHRzOltdfTttb3VzZT1udWxsO3JlbmRlcigpO3JldHVybn1pZihwZW5kaW5nLmlkPT09aWQmJnBlbmRpbmcuaT09PWkpe2NhbmNlbFdpcmUoKTtyZXR1cm59bGV0IHNhbWU9KHAscSk9PnAuaWQ9PT1xLmlkJiZwLmk9PT1xLmksYT17aWQ6cGVuZGluZy5pZCxpOnBlbmRpbmcuaX0sYj17aWQsaX07aWYoIWxpbmtzLnNvbWUobD0+KHNhbWUobC5hLGEpJiZzYW1lKGwuYixiKSl8fChzYW1lKGwuYixhKSYmc2FtZShsLmEsYikpKSlsaW5rcy5wdXNoKHthLGIscHRzOnBlbmRpbmcucHRzfSk7cGVuZGluZz1udWxsO3JlbmRlcigpfQpmdW5jdGlvbiBjYW5jZWxXaXJlKCl7cGVuZGluZz1udWxsO3JlbmRlcigpfQpmdW5jdGlvbiBwb2ludChldil7bGV0IHI9ZmllbGQuZ2V0Qm91bmRpbmdDbGllbnRSZWN0KCk7cmV0dXJue3g6ZXYuY2xpZW50WC1yLmxlZnQseTpldi5jbGllbnRZLXIudG9wfX0KLy8gTmVyZWRleXNlIHlhdGF5L2Rpa2V5IMOnaXpnaWxlcmkgZMO8emVsdGlyCmZ1bmN0aW9uIHNuYXAocCxxKXtpZihxKXtpZihNYXRoLmFicyhwLngtcS54KTwxMilwLng9cS54O2lmKE1hdGguYWJzKHAueS1xLnkpPDEyKXAueT1xLnl9cmV0dXJuIHB9CmZ1bmN0aW9uIHBhdGgoUCl7bGV0IGQ9YE0ke1BbMF0ueH0sJHtQWzBdLnl9YDtmb3IobGV0IGs9MTtrPFAubGVuZ3RoLTE7aysrKXtsZXQgcD1QW2tdLGN1dD1xPT57bGV0IEw9TWF0aC5oeXBvdChxLngtcC54LHEueS1wLnkpfHwxLHQ9TWF0aC5taW4oMTIsTC8yKS9MO3JldHVybmAke3AueCsocS54LXAueCkqdH0sJHtwLnkrKHEueS1wLnkpKnR9YH07ZCs9YCBMJHtjdXQoUFtrLTFdKX0gUSR7cC54fSwke3AueX0gJHtjdXQoUFtrKzFdKX1gfWxldCB6PVBbUC5sZW5ndGgtMV07cmV0dXJuIGQrYCBMJHt6Lnh9LCR7ei55fWB9CmZ1bmN0aW9uIGRlbGV0ZVdpcmUoKXtsaW5rcz1saW5rcy5maWx0ZXIobD0+bCE9PXdzZWwpO3dzZWw9bnVsbDtyZW5kZXIoKX0KZnVuY3Rpb24gY29sb3JXaXJlKGMpe2lmKHdzZWwpe3dzZWwuY29sb3I9YztyZW5kZXIoKX19CmZpZWxkLmFkZEV2ZW50TGlzdGVuZXIoJ3BvaW50ZXJkb3duJyxldj0+e2xldCBrPWV2LnRhcmdldC5kYXRhc2V0Py5rO2lmKGshPT11bmRlZmluZWQmJndzZWwpe2tub3Q9K2s7ZmllbGQuc2V0UG9pbnRlckNhcHR1cmUoZXYucG9pbnRlcklkKX19KTsKZmllbGQuYWRkRXZlbnRMaXN0ZW5lcigncG9pbnRlcm1vdmUnLGV2PT57aWYoa25vdCE9PW51bGwmJndzZWwpe3dzZWwucHRzW2tub3RdPXBvaW50KGV2KTtkcmF3V2lyZXMoKX1lbHNlIGlmKHBlbmRpbmcpe21vdXNlPXBvaW50KGV2KTtkcmF3V2lyZXMoKX19KTsKZmllbGQuYWRkRXZlbnRMaXN0ZW5lcigncG9pbnRlcnVwJywoKT0+a25vdD1udWxsKTtmaWVsZC5hZGRFdmVudExpc3RlbmVyKCdwb2ludGVyY2FuY2VsJywoKT0+a25vdD1udWxsKTsKZmllbGQuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLGV2PT57bGV0IHQ9ZXYudGFyZ2V0LGk9dC5kYXRhc2V0Py5sO2lmKHQuY2xvc2VzdCgnLmNvbXBvbmVudCwud2JhcicpfHx0LmRhdGFzZXQ/LmshPT11bmRlZmluZWQpcmV0dXJuO2lmKHBlbmRpbmcpe2xldCBsYXN0PXBlbmRpbmcucHRzLmF0KC0xKXx8cG9zKHBlbmRpbmcpO3BlbmRpbmcucHRzLnB1c2goc25hcChwb2ludChldiksbGFzdCkpO21vdXNlPW51bGw7ZHJhd1dpcmVzKCk7cmV0dXJufWlmKGkhPT11bmRlZmluZWQpe3dzZWw9bGlua3NbK2ldO3NlbGVjdGVkPW51bGw7cmVuZGVyKCl9ZWxzZSBpZih3c2VsKXt3c2VsPW51bGw7cmVuZGVyKCl9fSk7CmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd3dW5kbycpLm9uY2xpY2s9KCk9PntpZihwZW5kaW5nKXtwZW5kaW5nLnB0cy5wb3AoKTttb3VzZT1udWxsO2RyYXdXaXJlcygpfX07CmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd3Y2FuY2VsJykub25jbGljaz1jYW5jZWxXaXJlOwphZGRFdmVudExpc3RlbmVyKCdrZXlkb3duJyxlPT57aWYoZS5rZXk9PT0nRXNjYXBlJyYmcGVuZGluZyljYW5jZWxXaXJlKCk7aWYoZS5rZXk9PT0nRGVsZXRlJyYmd3NlbClkZWxldGVXaXJlKCl9KTsKZnVuY3Rpb24gcG9zKHgpe2xldCBjPWNvbXBzLmZpbmQoeT0+eS5pZD09PXguaWQpLHc9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoeC5pZCk/Lm9mZnNldFdpZHRofHwxMTI7cmV0dXJue3g6Yy54Kyh4Lmk9PT0wPy0xOjEpKih3LzItMykseTpjLnl9fQpmdW5jdGlvbiBuZXRNYXAoKXtsZXQgcD17fTtjb25zdCBmaW5kPWs9PntwW2tdPz89aztyZXR1cm4gcFtrXT09PWs/azpwW2tdPWZpbmQocFtrXSl9O2ZvcihsZXQgbCBvZiBsaW5rcylwW2ZpbmQobC5hLmlkKyc6JytsLmEuaSldPWZpbmQobC5iLmlkKyc6JytsLmIuaSk7cmV0dXJuIGZpbmR9CmZ1bmN0aW9uIGRyYXdXaXJlcygpe2xldCBuZXQ9bmV0TWFwKCkscGx1cz1uZXcgU2V0KCksbWludXM9bmV3IFNldCgpO2ZvcihsZXQgYyBvZiBjb21wcylpZihjLnR5cGU9PT0nYmF0dGVyeScpe21pbnVzLmFkZChuZXQoYy5pZCsnOjAnKSk7cGx1cy5hZGQobmV0KGMuaWQrJzoxJykpfQpsZXQgb3V0PWxpbmtzLm1hcCgobCxpKT0+e2xldCBuPW5ldChsLmEuaWQrJzonK2wuYS5pKSxjbHM9cGx1cy5oYXMobikmJiFtaW51cy5oYXMobik/Jyc6bWludXMuaGFzKG4pJiYhcGx1cy5oYXMobik/J25lZyc6J2ZyZWUnLGQ9cGF0aChbcG9zKGwuYSksLi4ubC5wdHMscG9zKGwuYildKTtyZXR1cm5gPHBhdGggY2xhc3M9IndpcmUgJHtjbHN9ICR7cnVubmluZyYmZmxvdy5oYXMobik/J2xpdmUnOicnfSAke2w9PT13c2VsPydzZWwnOicnfSIgJHtsLmNvbG9yP2BzdHlsZT0ic3Ryb2tlOiR7bC5jb2xvcn0iYDonJ30gZD0iJHtkfSIvPjxwYXRoIGNsYXNzPSJoaXQiIGRhdGEtbD0iJHtpfSIgZD0iJHtkfSIvPmB9KS5qb2luKCcnKTsKaWYod3NlbClvdXQrPXdzZWwucHRzLm1hcCgocCxrKT0+YDxjaXJjbGUgY2xhc3M9Imtub3QiIGRhdGEtaz0iJHtrfSIgY3g9IiR7cC54fSIgY3k9IiR7cC55fSIgcj0iOSIvPmApLmpvaW4oJycpOwppZihwZW5kaW5nKXtsZXQgUD1bcG9zKHBlbmRpbmcpLC4uLnBlbmRpbmcucHRzXTtpZihtb3VzZSlQLnB1c2goc25hcCh7Li4ubW91c2V9LFAuYXQoLTEpKSk7aWYoUC5sZW5ndGg+MSlvdXQrPWA8cGF0aCBjbGFzcz0id2lyZSBnaG9zdCIgZD0iJHtwYXRoKFApfSIvPmB9CndpcmVTdmcuaW5uZXJIVE1MPW91dDtkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnd2JhcicpLnN0eWxlLmRpc3BsYXk9cGVuZGluZz8nZmxleCc6J25vbmUnfQpmdW5jdGlvbiBzZWxlY3QoaWQpe3dzZWw9bnVsbDtzZWxlY3RlZD1pZDtyZW5kZXIoKX0KZnVuY3Rpb24gZGV0YWlscygpe2xldCBlbD1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnZGV0YWlscycpLGM9Y29tcHMuZmluZCh4PT54LmlkPT09c2VsZWN0ZWQpO2lmKHdzZWwpe2VsLmNsYXNzTmFtZT0nJztlbC5pbm5lckhUTUw9JzxiPkthYmxvPC9iPjxsYWJlbD5SZW5rPC9sYWJlbD4nK1snI2UzNGM0YycsJyMyNzMxM2MnLCcjZDlhNjJlJywnIzJmYWU2MicsJyMzYjgyZjYnXS5tYXAoaz0+YDxidXR0b24gY2xhc3M9InN3YXRjaCIgYXJpYS1sYWJlbD0icmVuayIgc3R5bGU9ImJhY2tncm91bmQ6JHtrfSIgb25jbGljaz0iY29sb3JXaXJlKCcke2t9JykiPjwvYnV0dG9uPmApLmpvaW4oJycpKyc8ZGl2IGNsYXNzPSJlbXB0eSI+QmV5YXogbm9rdGFsYXLEsSBzw7xyw7xrbGV5ZXJlayBrw7bFn2VsZXJpIHRhxZ/EsXnEsW4uPC9kaXY+PGJ1dHRvbiBjbGFzcz0iY2xlYXIiIHN0eWxlPSJtYXJnaW4tdG9wOjEwcHg7d2lkdGg6MTAwJSIgb25jbGljaz0iZGVsZXRlV2lyZSgpIj5LYWJsb3l1IFNpbDwvYnV0dG9uPic7cmV0dXJufQppZihjJiZkb2N1bWVudC5hY3RpdmVFbGVtZW50Py50eXBlPT09J3JhbmdlJyYmZWwuZGF0YXNldC5pZD09PWMuaWQpe2xldCByPWRvY3VtZW50LmFjdGl2ZUVsZW1lbnQscz1yLnByZXZpb3VzRWxlbWVudFNpYmxpbmcucXVlcnlTZWxlY3RvcignLnZhbHVlJyk7cy50ZXh0Q29udGVudD1yLnZhbHVlKycgJytzLnRleHRDb250ZW50LnNwbGl0KCcgJylbMV07cmV0dXJufWVsLmRhdGFzZXQuaWQ9Yz8uaWR8fCcnO2lmKCFjKXtlbC5jbGFzc05hbWU9J2VtcHR5JztlbC50ZXh0Q29udGVudD0nQmlyIGRldnJlIGVsZW1hbsSxIHNlw6dpbi4nO3JldHVybn1lbC5jbGFzc05hbWU9Jyc7bGV0IGg9YDxiPiR7dHlwZXNbYy50eXBlXS5uYW1lfTwvYj5gO2lmKGMudHlwZT09PSdiYXR0ZXJ5JyloKz1yYW5nZSgnR2VyaWxpbScsJ3ZvbHRhZ2UnLGMudi52b2x0YWdlLDEsMTIsMC41LCdWJyk7aWYoYy50eXBlPT09J3Jlc2lzdG9yJyloKz1udW1iZXIoJ0RpcmVuw6cnLCdyZXNpc3RhbmNlJyxjLnYucmVzaXN0YW5jZSwxMCwxMDAwMDAwLCfOqScpO2lmKGMudHlwZT09PSdyZXNpc3RvcicpaCs9YDxsYWJlbD5Hw7zDpyBkYXlhbsSxbcSxPC9sYWJlbD48c2VsZWN0IG9uY2hhbmdlPSJzZXRWKCd3YXR0JywrdGhpcy52YWx1ZSkiPiR7Wy4yNSwuNSwxLDVdLm1hcCh3PT5gPG9wdGlvbiB2YWx1ZT0iJHt3fSIgJHtjLnYud2F0dD09PXc/J3NlbGVjdGVkJzonJ30+JHt3fSBXPC9vcHRpb24+YCkuam9pbignJyl9PC9zZWxlY3Q+YDtpZihjLnR5cGU9PT0nYnVsYicpaCs9cmFuZ2UoJ05vbWluYWwgZ8O8w6cnLCdwb3dlcicsYy52LnBvd2VyLC4yLDUsLjEsJ1cnKStyYW5nZSgnTm9taW5hbCBnZXJpbGltJywncmF0ZWQnLGMudi5yYXRlZCwxLjUsMTIsLjUsJ1YnKTtpZihjLnR5cGU9PT0nYnV6emVyJyloKz1yYW5nZSgnRnJla2FucycsJ2ZyZXF1ZW5jeScsYy52LmZyZXF1ZW5jeSwxMDAsNDAwMCw1MCwnSHonKStyYW5nZSgnU2VzJywndm9sdW1lJyxjLnYudm9sdW1lLDAsMTAwLDUsJyUnKTtpZihjLnR5cGU9PT0nbGVkJyloKz1gPGxhYmVsPkxFRCByZW5naTwvbGFiZWw+PGlucHV0IHR5cGU9ImNvbG9yIiB2YWx1ZT0iJHtjLnYuY29sb3J9IiBvbmNoYW5nZT0ic2V0VignY29sb3InLHRoaXMudmFsdWUpIj5gO2lmKGMudHlwZT09PSdidXR0b24nKWgrPWA8ZGl2IGNsYXNzPSJlbXB0eSIgc3R5bGU9Im1hcmdpbi10b3A6OHB4Ij5LxLFybcSxesSxIGJ1dG9uYSBiYXPEsWzEsSB0dXR0dcSfdW51eiBzw7xyZWNlIGRldnJlIGthcGFuxLFyLjwvZGl2PmA7aWYoYy50eXBlPT09J3N3aXRjaCcpaCs9YDxsYWJlbD5EdXJ1bTwvbGFiZWw+PGJ1dHRvbiBjbGFzcz0icnVuIiBzdHlsZT0ibWFyZ2luOjAiIG9uY2xpY2s9InNldFYoJ2Nsb3NlZCcsJHshYy52LmNsb3NlZH0pIj4ke2Mudi5jbG9zZWQ/J0thcGFsxLEgZGV2cmUnOidBw6fEsWsgZGV2cmUnfTwvYnV0dG9uPmA7aCs9YDxkaXYgY2xhc3M9Indhcm5pbmciPiR7Tk9URVtjLnR5cGVdfTwvZGl2PiR7Yy5idXJudD9gPGRpdiBjbGFzcz0id2FybmluZyI+8J+SpSAke2Mud2h5fTwvZGl2PmA6Jyd9JHtjLmJ1cm50Pyc8YnV0dG9uIGNsYXNzPSJydW4iIHN0eWxlPSJtYXJnaW46MTBweCAwIDA7d2lkdGg6MTAwJSIgb25jbGljaz0icmVwYWlyKCkiPlllbmlzaXlsZSBkZcSfacWfdGlyPC9idXR0b24+JzonJ308YnV0dG9uIGNsYXNzPSJjbGVhciIgc3R5bGU9Im1hcmdpbi10b3A6MTBweDt3aWR0aDoxMDAlIiBvbmNsaWNrPSJyZW1vdmVTZWxlY3RlZCgpIj5FbGVtYW7EsSBTaWw8L2J1dHRvbj5gO2VsLmlubmVySFRNTD1ofQpmdW5jdGlvbiByYW5nZShuLGssdixtaW4sbWF4LHN0ZXAsdSl7cmV0dXJuYDxsYWJlbD4ke259OiA8c3BhbiBjbGFzcz0idmFsdWUiPiR7dn0gJHt1fTwvc3Bhbj48L2xhYmVsPjxpbnB1dCB0eXBlPSJyYW5nZSIgbWluPSIke21pbn0iIG1heD0iJHttYXh9IiBzdGVwPSIke3N0ZXB9IiB2YWx1ZT0iJHt2fSIgb25pbnB1dD0ic2V0VignJHtrfScsK3RoaXMudmFsdWUpIj5gfWZ1bmN0aW9uIG51bWJlcihuLGssdixtaW4sbWF4LHUpe3JldHVybmA8bGFiZWw+JHtufTwvbGFiZWw+PGlucHV0IHR5cGU9Im51bWJlciIgbWluPSIke21pbn0iIG1heD0iJHttYXh9IiB2YWx1ZT0iJHt2fSIgb25jaGFuZ2U9InNldFYoJyR7a30nLCt0aGlzLnZhbHVlKSI+PHNwYW4gY2xhc3M9InZhbHVlIj4ke3V9PC9zcGFuPmB9CmZ1bmN0aW9uIHNldFYoayx2KXtsZXQgYz1jb21wcy5maW5kKHg9PnguaWQ9PT1zZWxlY3RlZCk7aWYoYyl7Yy52W2tdPXY7cmVuZGVyKCl9fWZ1bmN0aW9uIHJlbW92ZVNlbGVjdGVkKCl7Y29tcHM9Y29tcHMuZmlsdGVyKHg9PnguaWQhPT1zZWxlY3RlZCk7bGlua3M9bGlua3MuZmlsdGVyKHg9PnguYS5pZCE9PXNlbGVjdGVkJiZ4LmIuaWQhPT1zZWxlY3RlZCk7c2VsZWN0ZWQ9bnVsbDtyZW5kZXIoKX1mdW5jdGlvbiBjbGVhckFsbCgpe2NvbXBzPVtdO2xpbmtzPVtdO3NlbGVjdGVkPW51bGw7cGVuZGluZz1udWxsO3dzZWw9bnVsbDtzdG9wU291bmQoKTtyZW5kZXIoKX0KY29uc3QgTk9URT17YmF0dGVyeTonS8Sxcm3EsXrEsSB1w6cgYXJ0xLEgKCspLCBzaXlhaCB1w6cgZWtzaSAo4oiSKS4gS8Sxc2EgZGV2cmUgeWFwxLFsxLFyc2EgYcWfxLFyxLEgxLFzxLFuxLFwIGJvenVsdXIuJyxidWxiOidLdXR1cHN1emR1ci4gTm9taW5hbCBnZXJpbGltaW4gJTM1IGFsdMSxbmRhIHlhbm1heiwgMSw1IGthdMSxbsSxbiDDvHN0w7xuZGUgcGF0bGFyLicscmVzaXN0b3I6J0t1dHVwc3V6ZHVyLiDDnHplcmluZGVraSBnw7zDpyBkYXlhbsSxbcSxbsSxIGHFn2Fyc2EgeWFuYXIuJyxzd2l0Y2g6J0t1dHVwc3V6ZHVyLiBEdXJ1bSBkw7zEn21lc2l5bGUgYcOnxLFsxLFwIGthcGF0xLFsxLFyLicsYnV0dG9uOidLdXR1cHN1emR1ci4nLGJ1enplcjonS3V0dXBsdWR1ci4gMSw1IFYgYWx0xLFuZGEgw7Z0bWV6LCAxMiBWIMO8c3TDvG5kZSB5YW5hci4nLGxlZDonS3V0dXBsdWR1ci4gS8Sxcm3EsXrEsSBMRUQgeWFrbGHFn8SxayAyIFYsIG1hdmkgMyBWIGlzdGVyLiAzMCBtQSDDvHN0w7xuZGUgeWEgZGEgNSBWIHRlcnMgZ2VyaWxpbWRlIHlhbmFyLiBTZXJpIGRpcmVuw6cga3VsbGFuxLFuLid9OwpsZXQgZmxvdz1uZXcgU2V0KCk7CmZ1bmN0aW9uIHJlcGFpcigpe2xldCBjPWNvbXBzLmZpbmQoeD0+eC5pZD09PXNlbGVjdGVkKTtpZihjKXtjLmJ1cm50PWZhbHNlO2MuYm9vbWVkPWZhbHNlO3JlbmRlcigpfX0KZnVuY3Rpb24gdmYoYyl7bGV0IG49cGFyc2VJbnQoYy52LmNvbG9yLnNsaWNlKDEpLDE2KSxyPW4+PjE2LGc9bj4+OCYyNTUsYj1uJjI1NTtyZXR1cm4gYj4xNTB8fChnPjIwMCYmcjwxNTApPzM6Mn0KZnVuY3Rpb24gZ2F1c3MoQSx6KXtsZXQgbj16Lmxlbmd0aDtmb3IobGV0IGk9MDtpPG47aSsrKXtsZXQgcD1pO2ZvcihsZXQgcj1pKzE7cjxuO3IrKylpZihNYXRoLmFicyhBW3JdW2ldKT5NYXRoLmFicyhBW3BdW2ldKSlwPXI7W0FbaV0sQVtwXV09W0FbcF0sQVtpXV07W3pbaV0seltwXV09W3pbcF0seltpXV07Zm9yKGxldCByPWkrMTtyPG47cisrKXtsZXQgZj1BW3JdW2ldL0FbaV1baV07aWYoIWYpY29udGludWU7Zm9yKGxldCBrPWk7azxuO2srKylBW3JdW2tdLT1mKkFbaV1ba107eltyXS09Zip6W2ldfX1sZXQgeD1BcnJheShuKS5maWxsKDApO2ZvcihsZXQgaT1uLTE7aT49MDtpLS0pe2xldCBzPXpbaV07Zm9yKGxldCBrPWkrMTtrPG47aysrKXMtPUFbaV1ba10qeFtrXTt4W2ldPXMvQVtpXVtpXX1yZXR1cm4geH0KLy8gRMO8xJ/DvG0gZ2VyaWxpbWxlcmkgecO2bnRlbWkuIEhlciBlbGVtYW46IEkoMC0+MSBpw6dpbmRlbikgPSBnKihWMC1WMSkgKyBqCmZ1bmN0aW9uIHNvbHZlKCl7bGV0IG5ldD1uZXRNYXAoKSxpZHM9bmV3IE1hcCgpO2NvbnN0IG5vZGU9KGMsaSk9PntsZXQgaz1uZXQoYy5pZCsnOicraSk7aWYoIWlkcy5oYXMoaykpaWRzLnNldChrLGlkcy5zaXplKTtyZXR1cm4gaWRzLmdldChrKX07bGV0IGVscz1jb21wcy5tYXAoYz0+KHtjLGE6bm9kZShjLDApLGI6bm9kZShjLDEpLG9uOmZhbHNlfSkpO2xldCBWPVtdLG49aWRzLnNpemU7Y29uc3QgbW9kZWw9ZT0+e2xldCBjPWUuYyx2PWMudjtpZihjLmJ1cm50KXJldHVyblswLDBdO2lmKGMudHlwZT09PSdiYXR0ZXJ5JylyZXR1cm5bMix2LnZvbHRhZ2UvLjVdO2lmKGMudHlwZT09PSdyZXNpc3RvcicpcmV0dXJuWzEvTWF0aC5tYXgoMSx2LnJlc2lzdGFuY2UpLDBdO2lmKGMudHlwZT09PSdidWxiJylyZXR1cm5bdi5wb3dlci8odi5yYXRlZCp2LnJhdGVkKSwwXTtpZihjLnR5cGU9PT0nc3dpdGNoJ3x8Yy50eXBlPT09J2J1dHRvbicpcmV0dXJuW3YuY2xvc2VkPzEwMDowLDBdO2lmKCFlLm9uKXJldHVyblswLDBdO3JldHVybiBjLnR5cGU9PT0nbGVkJz9bMS8xNSx2ZihjKS8xNV06WzEvMTUwLDBdfTsKZm9yKGxldCBpdD0wO2l0PDQwO2l0Kyspe2xldCBBPUFycmF5LmZyb20oe2xlbmd0aDpufSwoXyxpKT0+QXJyYXkuZnJvbSh7bGVuZ3RoOm59LChfLGspPT5pPT09az8xZS05OjApKSx6PUFycmF5KG4pLmZpbGwoMCk7Zm9yKGxldCBlIG9mIGVscyl7bGV0W2csal09bW9kZWwoZSkse2EsYn09ZTtBW2FdW2FdKz1nO0FbYl1bYl0rPWc7QVthXVtiXS09ZztBW2JdW2FdLT1nO3pbYV0tPWo7eltiXSs9an1WPWdhdXNzKEEseik7bGV0IGNoYW5nZWQ9ZmFsc2U7Zm9yKGxldCBlIG9mIGVscyl7aWYoZS5jLnR5cGUhPT0nbGVkJyYmZS5jLnR5cGUhPT0nYnV6emVyJyljb250aW51ZTtsZXQgdT1WW2UuYl0tVltlLmFdLG9uPSFlLmMuYnVybnQmJnU+KGUuYy50eXBlPT09J2xlZCc/dmYoZS5jKToxLjUpO2lmKG9uIT09ZS5vbil7ZS5vbj1vbjtjaGFuZ2VkPXRydWU7YnJlYWt9fWlmKCFjaGFuZ2VkKWJyZWFrfQpmb3IobGV0IGUgb2YgZWxzKXtsZXRbZyxqXT1tb2RlbChlKTtlLnU9VltlLmJdLVZbZS5hXTtlLmk9TWF0aC5hYnMoZyooVltlLmFdLVZbZS5iXSkrail9cmV0dXJue2VscyxuZXR9fQpmdW5jdGlvbiBmYWlsdXJlKGMsZSl7bGV0IG1hPShlLmkqMTAwMCkudG9GaXhlZCgwKSsnIG1BJyx1PU1hdGguYWJzKGUudSkudG9GaXhlZCgxKSsnIFYnOwppZihjLnR5cGU9PT0nbGVkJyl7aWYoZS5pPi4wMylyZXR1cm5gQcWfxLFyxLEgYWvEsW06ICR7bWF9IGdlw6d0aSAoZW4gZmF6bGEgMzAgbUEpLiBEaXJlbsOnIHlldGVyc2l6LmA7aWYoZS51PC01KXJldHVybmBUZXJzIGdlcmlsaW06ICR7dX0gKGVuIGZhemxhIDUgVikuYH0KaWYoYy50eXBlPT09J2J1bGInJiZNYXRoLmFicyhlLnUpPmMudi5yYXRlZCoxLjUpcmV0dXJuYEZhemxhIGdlcmlsaW06ICR7dX0gdXlndWxhbmTEsSwgYW1wdWwgJHtjLnYucmF0ZWR9IFYgacOnaW4uYDsKaWYoYy50eXBlPT09J2J1enplcicmJk1hdGguYWJzKGUudSk+MTIpcmV0dXJuYEZhemxhIGdlcmlsaW06ICR7dX0gKGVuIGZhemxhIDEyIFYpLmA7CmlmKGMudHlwZT09PSdyZXNpc3Rvcicpe2xldCBwPWUudSplLnUvYy52LnJlc2lzdGFuY2U7aWYocD5jLnYud2F0dClyZXR1cm5gQcWfxLFyxLEgZ8O8w6c6ICR7cC50b0ZpeGVkKDIpfSBXLCBkYXlhbsSxbcSxICR7Yy52LndhdHR9IFcuYH0KaWYoYy50eXBlPT09J2JhdHRlcnknJiZlLmk+MilyZXR1cm4nS8Sxc2EgZGV2cmU6IHBpbCBhxZ/EsXLEsSDEsXPEsW5kxLEuJztyZXR1cm4nJ30KZnVuY3Rpb24gaGludChjLGUpe2lmKGMuYnVybnQpcmV0dXJuIGMud2h5O2xldCB1PU1hdGguYWJzKGUudSk7aWYoYy50eXBlPT09J2xlZCcpe2lmKGUudTwtLjEpcmV0dXJuJ0xFRCB0ZXJzIGJhxJ9sxLEuJztpZighZS5vbiYmdT4uMSlyZXR1cm5gR2VyaWxpbSB5ZXRlcnNpejogZW4gYXogJHt2ZihjKX0gViBnZXJla2xpLmA7aWYoZS5pPi4wMilyZXR1cm4nRGlra2F0OiBMRUQgc8SxbsSxcmRhLCDDp29rIHBhcmxhay4nfWlmKGMudHlwZT09PSdidXp6ZXInKXtpZihlLnU8LS4xKXJldHVybidCdXp6ZXIgdGVycyBiYcSfbMSxLic7aWYoIWUub24mJnU+LjEpcmV0dXJuJ0dlcmlsaW0geWV0ZXJzaXo6IGVuIGF6IDEsNSBWIGdlcmVrbGkuJ31pZihjLnR5cGU9PT0nYnVsYicmJnU+LjAxJiZ1PGMudi5yYXRlZCouMzUpcmV0dXJuJ0dlcmlsaW0geWV0ZXJzaXo6IGZpbGFtYW4gxLHFn8SxayB2ZXJtaXlvci4nO3JldHVybicnfQpmdW5jdGlvbiBzaW11bGF0ZSgpe2Zsb3c9bmV3IFNldCgpO2xldCByZXM9bnVsbDtpZihydW5uaW5nKXtmb3IobGV0IGs9MDtrPD1jb21wcy5sZW5ndGg7aysrKXtyZXM9c29sdmUoKTtsZXQgYnVybmVkPWZhbHNlO2ZvcihsZXQgZSBvZiByZXMuZWxzKXtsZXQgYz1lLmM7aWYoYy5idXJudCljb250aW51ZTtsZXQgd2h5PWZhaWx1cmUoYyxlKTtpZih3aHkpe2MuYnVybnQ9dHJ1ZTtjLndoeT13aHk7YnVybmVkPXRydWV9fWlmKCFidXJuZWQpYnJlYWt9fQpsZXQgc3RhdHVzPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdzdGF0dXMnKSxzb3VuZD1udWxsLG1zZz1bXSxzaG9ydD1mYWxzZSxjdXJyZW50PTA7CmZvcihsZXQgYyBvZiBjb21wcyl7bGV0IGVsPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKGMuaWQpO2lmKCFlbCljb250aW51ZTtsZXQgZT1yZXM/LmVscy5maW5kKHg9PnguYz09PWMpLG9uPWZhbHNlLGdsb3c9MDtpZihlKXtpZihlLmk+MWUtNCl7Zmxvdy5hZGQocmVzLm5ldChjLmlkKyc6MCcpKTtmbG93LmFkZChyZXMubmV0KGMuaWQrJzoxJykpfWlmKGMudHlwZT09PSdiYXR0ZXJ5Jyl7Y3VycmVudD1NYXRoLm1heChjdXJyZW50LGUuaSk7aWYoZS5pPjIpc2hvcnQ9dHJ1ZX1pZihjLnR5cGU9PT0nYnVsYicpe2dsb3c9Yy5idXJudHx8TWF0aC5hYnMoZS51KTxjLnYucmF0ZWQqLjM1PzA6TWF0aC5taW4oMSxlLnUqZS51LyhjLnYucmF0ZWQqKjIpKX1pZihjLnR5cGU9PT0nbGVkJylnbG93PWMuYnVybnQ/MDpNYXRoLm1pbigxLGUuaS8uMDEyKTtpZihjLnR5cGU9PT0nYnV6emVyJyYmZS5vbiYmIWMuYnVybnQpe29uPXRydWU7c291bmQ9Y319CmxldCBnbD1lbC5xdWVyeVNlbGVjdG9yKCcuYnVsYi1nbG93Jyk7aWYoZ2wpZ2wuc3R5bGUub3BhY2l0eT1nbG93Pi4wMz9NYXRoLm1heCguMixnbG93KTowO2VsLmNsYXNzTmFtZT0nY29tcG9uZW50Jysoc2VsZWN0ZWQ9PT1jLmlkPycgc2VsZWN0ZWQnOicnKSsob24/JyBidXp6ZXItb24nOicnKSsoYy5idXJudD8nIGJ1cm50JzonJykrKGMuYnVybnQmJiFjLmJvb21lZD8nIGJvb20nOicnKTtpZihjLmJ1cm50JiYhYy5ib29tZWQpe2MuYm9vbWVkPXRydWV9fQpkcmF3V2lyZXMoKTtpZighcnVubmluZyl7c3RhdHVzLnRleHRDb250ZW50PSdEZXZyZSBkdXJkdXJ1bGR1LiBFbGVtYW5sYXLEsSB5ZXJsZcWfdGlyaW4gdmUgYmHEn2xhbnTEsWxhcsSxIHRhbWFtbGF5xLFuLic7c3RvcFNvdW5kKCk7cmV0dXJufQppZighY29tcHMuc29tZShjPT5jLnR5cGU9PT0nYmF0dGVyeScpKW1zZy5wdXNoKCdEZXZyZWRlIHBpbCB5b2suJyk7ZWxzZSBpZihzaG9ydCltc2cucHVzaCgn4pqg77iPIEtJU0EgREVWUkUhIFBpbGluIGFydMSxIHZlIGVrc2kgdWN1IGRpcmVuw6dzaXogYmHEn2zEsS4nKTtlbHNlIGlmKGN1cnJlbnQ8MWUtNCltc2cucHVzaCgnQWvEsW0gZ2XDp21peW9yOiBkZXZyZSBhw6fEsWsgeWEgZGEgYmlyIGVsZW1hbiB0ZXJzIGJhxJ9sxLEuJyk7ZWxzZSBtc2cucHVzaCgnRGV2cmUgw6dhbMSxxZ/EsXlvci4gUGlsIGFrxLFtxLE6ICcrKGN1cnJlbnQqMTAwMCkudG9GaXhlZCgxKSsnIG1BJyk7CmxldCBzPXJlcy5lbHMuZmluZCh4PT54LmMuaWQ9PT1zZWxlY3RlZCk7aWYocyltc2cucHVzaCgnU2XDp2lsaSBlbGVtYW46ICcrTWF0aC5hYnMocy51KS50b0ZpeGVkKDIpKycgViwgJysocy5pKjEwMDApLnRvRml4ZWQoMSkrJyBtQScpO2xldCBiYWQ9Y29tcHMuZmluZChjPT5jLmJ1cm50KSxoMT1zJiZoaW50KHMuYyxzKT9zOnJlcy5lbHMuZmluZCh4PT4heC5jLmJ1cm50JiZoaW50KHguYyx4KSk7aWYoYmFkKXtpZihjdXJyZW50PDFlLTQpbXNnPVtdO21zZy5wdXNoKCfwn5KlICcrYmFkLndoeSl9ZWxzZSBpZihoMSltc2cucHVzaChoaW50KGgxLmMsaDEpKTtzdGF0dXMudGV4dENvbnRlbnQ9bXNnLmpvaW4oJyDCtyAnKTsKaWYoc291bmQpc3RhcnRTb3VuZChzb3VuZC52LmZyZXF1ZW5jeSxzb3VuZC52LnZvbHVtZSk7ZWxzZSBzdG9wU291bmQoKX0KZnVuY3Rpb24gdG9nZ2xlUnVuKCl7cnVubmluZz0hcnVubmluZztsZXQgYj1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgncnVuJyk7Yi50ZXh0Q29udGVudD1ydW5uaW5nPydEdXJkdXInOidCYcWfbGF0JztiLmNsYXNzTGlzdC50b2dnbGUoJ3N0b3AnLHJ1bm5pbmcpO2lmKCFydW5uaW5nKXN0b3BTb3VuZCgpO3JlbmRlcigpfWZ1bmN0aW9uIHN0YXJ0U291bmQoZix2KXtpZighYXVkaW8pYXVkaW89bmV3IEF1ZGlvQ29udGV4dDtzdG9wU291bmQoZmFsc2UpO2xldCBvPWF1ZGlvLmNyZWF0ZU9zY2lsbGF0b3IoKSxnPWF1ZGlvLmNyZWF0ZUdhaW4oKTtvLmZyZXF1ZW5jeS52YWx1ZT1mO2cuZ2Fpbi52YWx1ZT1NYXRoLm1pbiguMTIsdi8xMDAqLjEyKTtvLmNvbm5lY3QoZykuY29ubmVjdChhdWRpby5kZXN0aW5hdGlvbik7by5zdGFydCgpO2F1ZGlvLl9vPW99ZnVuY3Rpb24gc3RvcFNvdW5kKGNsb3NlPXRydWUpe2lmKGF1ZGlvPy5fbyl7dHJ5e2F1ZGlvLl9vLnN0b3AoKX1jYXRjaChlKXt9YXVkaW8uX289bnVsbH19CmFkZEV2ZW50TGlzdGVuZXIoJ3Jlc2l6ZScsZHJhd1dpcmVzKTtyZW5kZXIoKTsKPC9zY3JpcHQ+PC9ib2R5PjwvaHRtbD4=';function install(){if(!window.app||!app.renderOkulNETStudentHub||app.__experimentLab)return false;app.__experimentLab=true;let old=app.renderOkulNETStudentHub;app.renderOkulNETStudentHub=function(){let r=old.apply(this,arguments),hub=document.querySelector('.os-student-hub');if(hub&&!document.getElementById('os-lab-card'))hub.insertAdjacentHTML('beforeend','<button id="os-lab-card" class="os-lab-card" onclick="app.openExperimentLab()"><i class="fas fa-flask"></i><span>Deney Alanı</span><small>Elektronik devrelerini kur ve çalıştır</small></button>');return r};app.openExperimentLab=function(){let main=document.getElementById('main-content');if(!main)return;main.innerHTML='<div class="os-lab-shell"><div class="os-game-embed-head"><button onclick="app.renderOkulNETStudentHub()"><i class="fas fa-arrow-left"></i></button><b>Deney Alanı</b></div><iframe id="os-lab-frame" class="os-lab-embed" title="OKUL+ Deney Alanı"></iframe></div>';document.getElementById('os-lab-frame').srcdoc=new TextDecoder().decode(Uint8Array.from(atob(LAB),c=>c.charCodeAt(0)));try{screen.orientation?.lock?.('landscape').catch(()=>{})}catch(e){}};addEventListener('message',e=>{if(e.data==='okulnet-close-lab'){try{screen.orientation?.unlock?.()}catch(x){}app.renderOkulNETStudentHub()}});return true}if(!install()){let n=0,t=setInterval(()=>{if(install()||++n>500)clearInterval(t)},40)}})();</script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69341e50dfcde3c',t:'MTc5NzE0Njk2Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69341e50dfcde3c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6cd2a807ee76513',t:'MTc5Nzc1NDE3OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6cd2a807ee76513',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6cefaddc9e9d5f8',t:'MTc5Nzc3MzE5OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6cefaddc9e9d5f8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6cfd4a5a8b60f4d',t:'MTc5Nzc4MjExOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6cfd4a5a8b60f4d',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69341e50dfcde3c',t:'MTc5NzE0Njk2Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69341e50dfcde3c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6cd2a807ee76513',t:'MTc5Nzc1NDE3OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6cd2a807ee76513',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6cefaddc9e9d5f8',t:'MTc5Nzc3MzE5OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6cefaddc9e9d5f8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d043464d1d4b5f',t:'MTc5Nzc4NjY1MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d043464d1d4b5f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d092cf4b3d8b96',t:'MTc5Nzc4OTkwOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d092cf4b3d8b96',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
 <style>
 #os-auth-cosmos{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 50% 115%,rgba(43,72,120,.38),transparent 46%),linear-gradient(155deg,#050810 0%,#0b1220 48%,#111827 100%)}#os-auth-cosmos::before,#os-auth-cosmos::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.9) 0 1px,transparent 1.4px),radial-gradient(circle,rgba(173,210,255,.65) 0 1px,transparent 1.5px);background-size:71px 71px,113px 113px;background-position:8px 19px,39px 57px;opacity:.48;animation:osStarsDrift 28s linear infinite}#os-auth-cosmos::after{background-size:157px 157px,203px 203px;opacity:.25;animation-duration:46s;animation-direction:reverse}.os-meteor{position:absolute;top:-18vh;left:var(--x);width:var(--w);height:2px;border-radius:999px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.96),#fff);filter:drop-shadow(0 0 5px rgba(190,220,255,.9));transform:rotate(var(--angle));opacity:0;animation:osMeteorFall var(--speed) linear var(--delay) infinite}.os-meteor::after{content:"";position:absolute;right:-2px;top:-2px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 9px #fff}.os-auth-brand{position:relative;text-align:center;margin:-8px 0 18px;color:#fff;font-size:30px;font-weight:950;letter-spacing:7px;text-shadow:0 0 18px rgba(110,178,255,.55)}#auth-screen{position:relative;z-index:2}.os-parent-auth,.os-counselor-auth-bg{background:rgba(5,8,16,.43)!important;backdrop-filter:blur(1px)}.os-parent-box,.os-counselor-auth-box{position:relative;z-index:2}.os-parent-box::before,.os-counselor-auth-box::before{content:"OKUL+";display:block;text-align:center;margin:0 0 16px;color:#fff;font-size:25px;font-weight:950;letter-spacing:6px;text-shadow:0 0 18px rgba(110,178,255,.65)}.os-parent-box::before{color:#6c5ce7;text-shadow:0 0 15px rgba(108,92,231,.28)}.os-counselor-auth-box::before{color:#8e44ad;text-shadow:0 0 15px rgba(142,68,173,.25)}body.os-auth-cosmos-active{background:#050810!important}@keyframes osStarsDrift{to{transform:translate3d(-35px,55px,0)}}@keyframes osMeteorFall{0%{transform:translate3d(0,-10vh,0) rotate(var(--angle));opacity:0}7%{opacity:.92}38%{opacity:.78}55%,100%{transform:translate3d(var(--travel),125vh,0) rotate(var(--angle));opacity:0}}@media(max-width:600px){.os-auth-brand{font-size:24px;letter-spacing:5px;margin-bottom:15px}.auth-card{max-height:94vh;overflow-y:auto}.os-meteor{height:1.5px}.os-parent-box::before,.os-counselor-auth-box::before{font-size:21px;letter-spacing:4px}}
@@ -8173,5 +8177,492 @@ import {getFirestore,collection,onSnapshot} from 'https://www.gstatic.com/fireba
   #os-home-announcements .os-news-photo{width:76px;height:76px}
 }
 </style>
+<style>
+.os-homework-fields{margin:10px 0 12px}
+.os-homework-fields label{display:block;font-size:11px;font-weight:700;color:var(--text,#444);margin:9px 0 4px}
+.os-homework-fields input,.os-homework-fields textarea{width:100%;box-sizing:border-box}
+.os-homework-fields textarea{min-height:78px;padding:12px;margin-bottom:12px;border:1.5px solid #eee;border-radius:10px;outline:none;background:var(--card);color:var(--text);font-family:inherit;resize:vertical}
+.os-homework-fields small{display:block;font-size:10px;color:#8a93a0;margin-top:2px}
+#os-home-other .os-homework-card,#homework-list .os-homework-card{position:relative;box-sizing:border-box;background:var(--card,#fff);border:0;border-bottom:1px solid rgba(135,147,164,.42);border-radius:0;box-shadow:none;margin:0;padding:16px;overflow:hidden;min-width:0;text-align:left}
+#os-home-other .os-homework-card.is-expired,#homework-list .os-homework-card.is-expired{opacity:.82}
+.os-homework-top{display:flex;align-items:center;gap:8px;min-width:0;padding-right:42px}
+.os-homework-avatar{width:27px;height:27px;border-radius:50%;background:rgba(255,159,67,.16);color:#ff9f43;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:12px}
+.os-homework-label{font-size:13px;font-weight:800;color:var(--text)}
+.os-homework-badge{font-size:9px;font-weight:800;line-height:1;padding:4px 6px;border-radius:999px;background:rgba(255,159,67,.16);color:#e67e22;white-space:nowrap}
+.os-homework-badge.expired{background:rgba(214,48,49,.13);color:#d63031}
+.os-homework-grid{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:14px;align-items:start;margin-top:9px}
+.os-homework-grid.no-image{grid-template-columns:minmax(0,1fr)}
+.os-homework-heading{margin:0;color:#ff9f43;font-size:19px;line-height:1.3;font-weight:750;overflow-wrap:anywhere}
+.os-homework-description{font-size:13px;line-height:1.55;color:var(--text,#374151);margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.os-homework-meta{margin-top:9px;display:grid;gap:3px;font-size:12px;line-height:1.45;color:var(--text,#4b5563);overflow-wrap:anywhere}
+.os-homework-meta b{font-weight:750}
+.os-homework-photo{width:118px;height:96px;object-fit:cover;border-radius:10px;background:#e6e9f1;display:block}
+.os-homework-footer{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:13px;flex-wrap:wrap}
+.os-homework-deadline{font-size:11px;line-height:1.4;color:#e67e22;font-weight:700}
+.os-homework-deadline.expired{color:#d63031}
+.os-homework-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-left:auto}
+.os-homework-actions a,.os-homework-actions button{display:inline-flex;align-items:center;gap:5px;color:#55718e;font:inherit;font-size:11px;font-weight:700;background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:none;width:auto;margin:0}
+.os-homework-actions a{color:#176ec5}
+.os-homework-actions a:hover,.os-homework-actions button:hover{color:#1266bd}
+.os-homework-delete{position:absolute;top:9px;right:9px;z-index:4;width:30px;height:30px;padding:0;margin:0;border:0;border-radius:8px;background:#ffe8e8;color:#d63031;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.10)}
+#homework-list.os-homework-list{display:grid;grid-template-columns:1fr;gap:0;align-items:start}
+#homework-list .os-homework-empty{font-size:13px;color:#999;margin:0}
+@media(min-width:900px){
+  #os-home-other{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr));gap:10px;align-items:stretch;align-content:start}
+  #os-home-other #os-study-upcoming{grid-column:1/-1}
+  #os-home-other .os-homework-card{display:flex;flex-direction:column;height:100%}
+  #os-home-other .os-homework-footer{margin-top:auto;padding-top:12px}
+  #homework-list.os-homework-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr));gap:10px}
+  #homework-list .os-homework-card{display:flex;flex-direction:column;height:100%}
+  #homework-list .os-homework-footer{margin-top:auto;padding-top:12px}
+  #homework-list .os-homework-empty{grid-column:1/-1}
+  #os-home-other .os-homework-grid,#homework-list .os-homework-grid{grid-template-columns:minmax(0,1fr) 104px;gap:12px}
+  #os-home-other .os-homework-grid.no-image,#homework-list .os-homework-grid.no-image{grid-template-columns:minmax(0,1fr)}
+  #os-home-other .os-homework-photo,#homework-list .os-homework-photo{width:104px;height:82px}
+  #os-home-other .os-homework-heading,#homework-list .os-homework-heading{font-size:17px}
+}
+@media(max-width:700px){
+  #os-home-other .os-homework-card,#homework-list .os-homework-card{padding:13px}
+  #os-home-other .os-homework-grid,#homework-list .os-homework-grid{grid-template-columns:minmax(0,1fr) 94px;gap:10px;margin-top:8px}
+  #os-home-other .os-homework-grid.no-image,#homework-list .os-homework-grid.no-image{grid-template-columns:minmax(0,1fr)}
+  #os-home-other .os-homework-photo,#homework-list .os-homework-photo{width:94px;height:84px}
+  #os-home-other .os-homework-heading,#homework-list .os-homework-heading{font-size:16px;line-height:1.3}
+  #os-home-other .os-homework-description,#homework-list .os-homework-description{font-size:12px;line-height:1.5}
+}
+@media(max-width:390px){
+  #os-home-other .os-homework-grid,#homework-list .os-homework-grid{grid-template-columns:minmax(0,1fr) 76px;gap:9px}
+  #os-home-other .os-homework-grid.no-image,#homework-list .os-homework-grid.no-image{grid-template-columns:minmax(0,1fr)}
+  #os-home-other .os-homework-photo,#homework-list .os-homework-photo{width:76px;height:72px}
+  .os-homework-footer{align-items:flex-start;flex-direction:column;gap:5px}
+  .os-homework-actions{margin-left:0}
+}
+</style>
+<script type="module">
+import {getFirestore,collection,addDoc,serverTimestamp,onSnapshot,doc,deleteDoc,Timestamp} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+(function(){
+  let db=null,records=new Map(),snapshotStarted=false,snapshotReady=false,coreInstalled=false,modernWrapped=false,menuWrapped=false;
+  const menuListeners=new Set();
+  const mediaBase='https://xsphzjkfyklnjkpspzrx.supabase.co';
+  const mediaKey='sb_publishable_UlkIP5VCeDn4afvqPuAdJw_uwqEKz_c';
+  const mediaBucket='okulumuz-files';
+  const byId=id=>document.getElementById(id);
+  const str=v=>String(v??'').trim();
+  const safeUrl=v=>{try{let u=new URL(str(v));return u.protocol==='https:'?u.href:''}catch(e){return ''}};
+  function first(data,names){for(const name of names){let value=str(data?.[name]);if(value)return value}return ''}
+  function descriptionOf(data,title){
+    let value=first(data,['description','desc','details','aciklama','açıklama','note','notes']);
+    if(!value) value=first(data,['text','content']);
+    return value && value!==title ? value : '';
+  }
+  function imageOf(data){return safeUrl(first(data,['imageUrl','imageURL','image','photoUrl','coverUrl','thumbnailUrl']))}
+  function pdfOf(data){
+    let url=safeUrl(first(data,['pdfUrl','pdfURL','pdf','attachmentUrl','fileUrl','url']));
+    if(!url) return null;
+    let name=first(data,['pdfName','fileName','attachmentName']);
+    if(!/\.pdf($|[?#])/i.test(url) && !/\.pdf$/i.test(name)) return null;
+    return {url,name:name||'PDF ekini aç'};
+  }
+  function timeMs(value){
+    if(!value) return 0;
+    if(typeof value.toMillis==='function') return value.toMillis()||0;
+    if(typeof value.seconds==='number') return value.seconds*1000;
+    if(value instanceof Date) return value.getTime()||0;
+    let n=new Date(value).getTime();
+    return Number.isFinite(n)?n:0;
+  }
+  function deadlineMs(data){return timeMs(data?.deadline||data?.dueDate||data?.deadlineAt||data?.date)}
+  function createdMs(data){return timeMs(data?.createdAt||data?.ts)}
+  function isExpired(data){let d=deadlineMs(data);return !!d && d<Date.now()}
+  function formatDeadline(data){
+    let raw=first(data,['deadline','dueDate','date']);
+    let ms=deadlineMs(data);
+    if(ms) return new Date(ms).toLocaleString('tr-TR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    return raw.replace('T',' ');
+  }
+  function canAccess(data){
+    if(!window.app?.currentUser) return false;
+    try{return typeof app.checkAccess==='function' ? !!app.checkAccess(data) : true}catch(e){return false}
+  }
+  function rows(includeExpired){
+    let list=[];
+    records.forEach((data,id)=>{if(canAccess(data) && (includeExpired || !isExpired(data))) list.push({id,...data})});
+    if(includeExpired){
+      list.sort((a,b)=>(isExpired(a)-isExpired(b)) || (isExpired(a) ? deadlineMs(b)-deadlineMs(a) : (deadlineMs(a)||Infinity)-(deadlineMs(b)||Infinity)) || createdMs(b)-createdMs(a));
+    }else{
+      list.sort((a,b)=>((deadlineMs(a)||Infinity)-(deadlineMs(b)||Infinity)) || createdMs(b)-createdMs(a));
+    }
+    return list;
+  }
+  function canDelete(data){
+    let u=window.app?.currentUser||{};
+    if(!u.username) return false;
+    if(u.isDeveloper===true && u.devBanned!==true) return true;
+    if(u.isAdmin===true) return true;
+    if(u.isMod===true && data?.school===u.school) return true;
+    if(data?.sender && data.sender===u.username && (u.isTeacher===true || u.isLeader===true || u.isMod===true || u.isAdmin===true || u.isDeveloper===true)) return true;
+    return false;
+  }
+  function signature(list,includeExpired){
+    return JSON.stringify(list.map(x=>[x.id,x.title||'',descriptionOf(x,str(x.title||'Ödev')),x.subject||'',x.book||'',x.pages||'',x.deadline||'',imageOf(x),pdfOf(x)?.url||'',pdfOf(x)?.name||'',x.sender||'',includeExpired?isExpired(x):'',canDelete(x)]));
+  }
+  function makeCard(data,expired){
+    let title=str(data.title)||'Ödev';
+    let description=descriptionOf(data,title);
+    let image=imageOf(data),pdf=pdfOf(data),deadline=deadlineMs(data),dueSoon=!expired && deadline && deadline-Date.now()<=86400000;
+    let el=document.createElement('article');
+    el.className='os-homework-card'+(expired?' is-expired':'');
+    el.dataset.homeworkId=data.id;
+    el.dataset.osHomeworkCard='1';
+    el.innerHTML='<div class="os-homework-top"><span class="os-homework-avatar"><i class="fas fa-book"></i></span><span class="os-homework-label">Ödev</span>'+(expired?'<span class="os-homework-badge expired">Süresi doldu</span>':dueSoon?'<span class="os-homework-badge">Son 24 saat</span>':'')+'</div><div class="os-homework-grid '+(image?'':'no-image')+'"><div class="os-homework-main"><h4 class="os-homework-heading"></h4></div></div><div class="os-homework-footer"><span class="os-homework-deadline '+(expired?'expired':'')+'"></span><div class="os-homework-actions"></div></div>';
+    el.querySelector('.os-homework-heading').textContent=title;
+    let main=el.querySelector('.os-homework-main');
+    if(description){let p=document.createElement('p');p.className='os-homework-description';p.textContent=description;main.appendChild(p)}
+    let meta=document.createElement('div');meta.className='os-homework-meta';
+    [['Ders',data.subject],['Kitap',data.book],['Sayfalar',data.pages]].forEach(([label,value])=>{
+      if(!str(value))return;
+      let row=document.createElement('div'),b=document.createElement('b'),span=document.createElement('span');
+      b.textContent=label+': ';span.textContent=str(value);row.append(b,span);meta.appendChild(row);
+    });
+    if(meta.childNodes.length) main.appendChild(meta);
+    if(image){let img=document.createElement('img');img.className='os-homework-photo';img.src=image;img.alt='Ödev görseli';img.loading='lazy';el.querySelector('.os-homework-grid').appendChild(img)}
+    let deadlineEl=el.querySelector('.os-homework-deadline');
+    deadlineEl.textContent=formatDeadline(data) ? 'Bitiş: '+formatDeadline(data) : 'Bitiş tarihi belirtilmemiş';
+    let actions=el.querySelector('.os-homework-actions');
+    if(pdf){let a=document.createElement('a');a.href=pdf.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('download',pdf.name);a.innerHTML='<i class="fas fa-file-pdf"></i> ';a.append(document.createTextNode(pdf.name));actions.appendChild(a)}
+    let report=document.createElement('button');report.type='button';report.className='os-homework-report';report.innerHTML='<i class="fas fa-exclamation-circle"></i> Bildir';
+    report.onclick=e=>{e.stopPropagation();let content=[title,description,str(data.subject),str(data.book),str(data.pages),formatDeadline(data),pdf?.name||''].filter(Boolean).join(' — ');app.openReportDialog?.('homework',data.id,content,data.sender||'')};
+    actions.appendChild(report);
+    if(canDelete(data)){
+      let del=document.createElement('button');del.type='button';del.className='os-homework-delete'+(window.app?.currentUser?.isDeveloper===true?' os-dev-content-delete':'');del.title='Ödevi sil';del.innerHTML='<i class="fas fa-trash"></i>';
+      del.onclick=e=>{e.stopPropagation();app.deleteHomeworkRich?.(data.id)};
+      el.appendChild(del);
+    }
+    return el;
+  }
+  function renderHome(){
+    let host=byId('os-home-announcements') ? byId('os-home-other') : null;
+    if(!host || !window.app?.currentUser || !snapshotReady) return;
+    let list=rows(false),key=signature(list,false);
+    let existing=[...host.querySelectorAll(':scope > .os-homework-card')];
+    if(host.dataset.osHomeworkKey===key && existing.length===list.length && existing.every((el,i)=>el.dataset.homeworkId===list[i].id)) return;
+    let study=host.querySelector('#os-study-upcoming');
+    let nodes=list.map(x=>makeCard(x,false));
+    host.replaceChildren(...(study?[study]:[]),...nodes);
+    if(!list.length && !study){let empty=document.createElement('div');empty.className='os-home-empty';empty.id='os-other-empty';empty.textContent='Güncel ödev veya etüt bulunmuyor.';host.appendChild(empty)}
+    host.dataset.osHomeworkKey=key;
+  }
+  function renderMenu(){
+    let listEl=byId('homework-list');
+    if(!listEl || !window.app?.currentUser || !snapshotReady) return;
+    let list=rows(true),key=signature(list,true);
+    let existing=[...listEl.querySelectorAll(':scope > .os-homework-card')];
+    if(listEl.dataset.osHomeworkKey===key && existing.length===list.length && existing.every((el,i)=>el.dataset.homeworkId===list[i].id)) return;
+    listEl.classList.add('os-homework-list');
+    if(!list.length){listEl.innerHTML='<p class="os-homework-empty">Şu an ödev bulunmuyor.</p>'}
+    else listEl.replaceChildren(...list.map(x=>makeCard(x,isExpired(x))));
+    listEl.dataset.osHomeworkKey=key;
+  }
+  function notifyMenu(){renderMenu();menuListeners.forEach(fn=>{try{fn()}catch(e){}})}
+  function startSnapshot(){
+    if(snapshotStarted || !db || !window.app?.currentUser) return;
+    snapshotStarted=true;
+    onSnapshot(collection(db,'homeworks'),snap=>{
+      let next=new Map();snap.forEach(d=>next.set(d.id,d.data()));records=next;snapshotReady=true;renderHome();notifyMenu();
+    },error=>{snapshotStarted=false;snapshotReady=false;console.warn('Ödev kartları yüklenemedi:',error);setTimeout(startSnapshot,5000)});
+  }
+
+  const cleanSchool=x=>String(x||'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'genel';
+  function uuid(){
+    if(crypto.randomUUID) return crypto.randomUUID();
+    let bytes=new Uint8Array(16);crypto.getRandomValues(bytes);bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+    return [...bytes].map((b,i)=>b.toString(16).padStart(2,'0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5');
+  }
+  async function firstBytes(file){
+    let part=file.slice(0,16);
+    if(typeof part.arrayBuffer==='function') return new Uint8Array(await part.arrayBuffer());
+    return await new Promise((resolve,reject)=>{let reader=new FileReader();reader.onload=()=>resolve(new Uint8Array(reader.result));reader.onerror=()=>reject(reader.error||new Error('Dosya okunamadı.'));reader.readAsArrayBuffer(part)});
+  }
+  async function inspectFile(file,kind){
+    if(!file) return null;
+    let image=kind==='image',limit=image?8:20;
+    if(file.size>limit*1024*1024) throw Error((image?'Görsel':'PDF')+' en fazla '+limit+' MB olabilir.');
+    let bytes=await firstBytes(file);
+    let pdf=bytes[0]===37&&bytes[1]===80&&bytes[2]===68&&bytes[3]===70&&bytes[4]===45;
+    let png=bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71&&bytes[4]===13&&bytes[5]===10&&bytes[6]===26&&bytes[7]===10;
+    let jpg=bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
+    if(image && !png && !jpg) throw Error('Yan görsel yalnızca gerçek PNG veya JPEG olabilir.');
+    if(!image && !pdf) throw Error('Ek dosya yalnızca gerçek PDF olabilir.');
+    let ext=pdf?'pdf':png?'png':'jpg';
+    if(!new RegExp('\\.'+(ext==='jpg'?'jpe?g':ext)+'$','i').test(file.name||'')) throw Error('Dosya uzantısı içeriğiyle uyuşmuyor.');
+    return {file,ext,mime:ext==='pdf'?'application/pdf':ext==='png'?'image/png':'image/jpeg'};
+  }
+  async function uploadFile(file,kind,school){
+    let item=await inspectFile(file,kind);if(!item) return null;
+    let area=kind==='image'?'homepage':'ders-notlari';
+    let path=cleanSchool(school)+'/'+area+'/'+uuid()+'.'+item.ext;
+    let res=await fetch(mediaBase+'/storage/v1/object/'+mediaBucket+'/'+path,{method:'POST',headers:{apikey:mediaKey,Authorization:'Bearer '+mediaKey,'Content-Type':item.mime,'x-upsert':'false'},body:item.file});
+    if(!res.ok) throw Error('Dosya yükleme başarısız ('+res.status+').');
+    return {url:mediaBase+'/storage/v1/object/public/'+mediaBucket+'/'+path,path,name:file.name.slice(0,160)};
+  }
+  async function collectMedia(imageInput,pdfInput,school){
+    let result={};
+    let image=await uploadFile(imageInput?.files?.[0],'image',school);
+    if(image){result.imageUrl=image.url;result.imagePath=image.path;result.imageName=image.name}
+    let pdf=await uploadFile(pdfInput?.files?.[0],'pdf',school);
+    if(pdf){result.pdfUrl=pdf.url;result.pdfPath=pdf.path;result.pdfName=pdf.name}
+    if(image||pdf) result.provider='supabase';
+    return result;
+  }
+  function homeworkPayload(base,description,media){
+    let payload={...base,description,...media,sender:app.currentUser.username,createdAt:serverTimestamp()};
+    let ms=base.deadline?new Date(base.deadline).getTime():0;
+    if(Number.isFinite(ms)&&ms) {try{payload.deadlineAt=Timestamp.fromDate(new Date(ms))}catch(e){}}
+    return payload;
+  }
+
+  function fieldsHtml(prefix,withDescription){
+    return '<div class="os-homework-fields" data-homework-fields="'+prefix+'">'+(withDescription?'<label for="'+prefix+'-description">Ödev açıklaması</label><textarea id="'+prefix+'-description" maxlength="3000" placeholder="Açıklama / yapılacaklar"></textarea>':'')+'<label for="'+prefix+'-image">Yan görsel (isteğe bağlı, PNG/JPEG · en fazla 8 MB)</label><input id="'+prefix+'-image" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg"><label for="'+prefix+'-pdf">PDF eki (isteğe bağlı, en fazla 20 MB)</label><input id="'+prefix+'-pdf" type="file" accept="application/pdf,.pdf"><small>Görsel ve PDF birbirinden bağımsız eklenebilir.</small></div>';
+  }
+  function enhanceForms(){
+    if(byId('hw-title') && !byId('hw-description')){
+      let anchor=byId('hw-date')||byId('hw-pages')||byId('hw-title');
+      anchor.insertAdjacentHTML('afterend',fieldsHtml('hw',true));
+    }
+    if(byId('adm-hw-title') && !byId('adm-hw-description')){
+      let anchor=byId('adm-hw-date')||byId('adm-hw-pages')||byId('adm-hw-title');
+      anchor.insertAdjacentHTML('afterend',fieldsHtml('adm-hw',true));
+    }
+    if(window.app?._modernType==='homework' && byId('os-pub-title') && !byId('os-hw-image')){
+      let anchor=byId('os-pub-date')||byId('os-pub-desc')||byId('os-pub-title');
+      anchor.insertAdjacentHTML('afterend',fieldsHtml('os-hw',false));
+    }
+  }
+
+  function wrapLegacyPublishers(){
+    if(!window.app || app.__homeworkRichPublishers) return;
+    if(typeof app.addHomework==='function'){
+      app.addHomework=async function(){
+        let title=str(byId('hw-title')?.value),deadline=byId('hw-date')?.value||'';
+        if(!title||!deadline) return this.toast('Hata! Başlık ve Tarih zorunludur.','error');
+        try{
+          let media=await collectMedia(byId('hw-image'),byId('hw-pdf'),this.currentUser.school);
+          await addDoc(collection(db,'homeworks'),homeworkPayload({
+            title,subject:byId('hw-subject')?.value||'',book:byId('hw-book')?.value||'',pages:byId('hw-pages')?.value||'',deadline,
+            school:this.currentUser.school,grade:this.currentUser.grade,section:this.currentUser.section,targetType:'class'
+          },str(byId('hw-description')?.value),media));
+          this.toast('Ödev Paylaşıldı!','success');
+          if(byId('hw-description')) byId('hw-description').value='';
+          if(byId('hw-image')) byId('hw-image').value='';
+          if(byId('hw-pdf')) byId('hw-pdf').value='';
+          this.renderLeaderManagementList?.();
+        }catch(e){console.error(e);this.toast('Ödev paylaşılamadı: '+e.message,'error')}
+      };
+    }
+    if(typeof app.adminPublishHomework==='function'){
+      app.adminPublishHomework=async function(){
+        let title=str(byId('adm-hw-title')?.value),deadline=byId('adm-hw-date')?.value||'';
+        if(!title||!deadline) return this.toast('Başlık ve Tarih zorunludur.','error');
+        let mode=byId('adm-target-mode')?.value||'class',school=byId('adm-school-select')?.value||this.currentUser.school;
+        let targets=[];
+        if(mode==='class' && Array.isArray(this.admSelectedClasses) && this.admSelectedClasses.length){
+          targets=this.admSelectedClasses.map(c=>{let [grade,section]=String(c).split('-');return {school,grade:grade||'',section:section||'',targetType:'class'}});
+        }else if(mode==='class'){
+          targets=[{school,grade:byId('adm-grade-select')?.value||'',section:byId('adm-section-select')?.value||'',targetType:'class'}];
+        }else{
+          targets=[{school,grade:'',section:'',targetType:'school-all'}];
+        }
+        try{
+          let media=await collectMedia(byId('adm-hw-image'),byId('adm-hw-pdf'),school);
+          let description=str(byId('adm-hw-description')?.value);
+          for(let target of targets){
+            await addDoc(collection(db,'homeworks'),homeworkPayload({
+              title,subject:byId('adm-hw-subject')?.value||'',book:byId('adm-hw-book')?.value||'',pages:byId('adm-hw-pages')?.value||'',deadline,...target
+            },description,media));
+          }
+          this.toast('Ödev başarıyla yayınlandı!','success');
+          if(mode==='class' && Array.isArray(this.admSelectedClasses) && this.admSelectedClasses.length){this.admSelectedClasses=[];this.renderAdminClasses?.()}
+          if(byId('adm-hw-description')) byId('adm-hw-description').value='';
+          if(byId('adm-hw-image')) byId('adm-hw-image').value='';
+          if(byId('adm-hw-pdf')) byId('adm-hw-pdf').value='';
+          this.renderAdminControlList?.();
+        }catch(e){console.error(e);this.toast('Ödev yayınlanamadı: '+e.message,'error')}
+      };
+    }
+    app.__homeworkRichPublishers=true;
+  }
+
+  function wrapModernPublisher(){
+    if(modernWrapped || !window.app?.__modernPublisherInstalled || typeof app.publishModernContent!=='function') return;
+    let original=app.publishModernContent;
+    app.publishModernContent=async function(){
+      if(this._modernType!=='homework') return original.apply(this,arguments);
+      let title=str(byId('os-pub-title')?.value),description=str(byId('os-pub-desc')?.value),deadline=byId('os-pub-date')?.value||'';
+      if(!title) return this.toast('Başlık zorunludur.','error');
+      if(!deadline) return this.toast('Ödev teslim tarihi zorunludur.','error');
+      let schools=[];try{schools=this.modernSchools()}catch(e){return this.toast(e.message,'error')}
+      if(!schools.length) return this.toast('En az bir okul seçin.','error');
+      let targetMode=byId('os-modern-target-mode')?.value||'school',classes=targetMode==='classes'?(this._modernClasses||[]).slice():[];
+      if(targetMode==='classes'&&!classes.length) return this.toast('En az bir sınıf ekleyin.','error');
+      let targets=[];
+      schools.forEach(school=>{
+        if(targetMode==='school') targets.push({school,grade:'',section:'',targetType:'school-all'});
+        else classes.forEach(c=>{let [grade,section]=String(c).split('-');targets.push({school,grade:grade||'',section:section||'',targetType:'class'})});
+      });
+      try{
+        let media=await collectMedia(byId('os-hw-image'),byId('os-hw-pdf'),schools[0]);
+        for(let target of targets){
+          await addDoc(collection(db,'homeworks'),homeworkPayload({
+            title,subject:str(byId('os-pub-subject')?.value),book:first({book:byId('os-hw-book')?.value},['book']),pages:first({pages:byId('os-hw-pages')?.value},['pages']),deadline,...target
+          },description,media));
+        }
+        this.toast('İçerik başarıyla yayınlandı.','success');
+        this._modernClasses=[];this.renderModernFields?.();this.renderAdminControlList?.();
+      }catch(e){console.error(e);this.toast('Yayınlama başarısız: '+e.message,'error')}
+    };
+    modernWrapped=true;
+    app.__homeworkModernMedia=true;
+  }
+
+  function wrapMenu(){
+    if(menuWrapped || !window.app?.__developerDeleteAllContent || typeof app.setHomeTab!=='function') return;
+    let original=app.setHomeTab;
+    app.setHomeTab=function(tab){
+      if(tab!=='homeworks') return original.apply(this,arguments);
+      this.activeHomeTab=tab;
+      document.querySelectorAll('.home-menu-btn').forEach(x=>x.classList.remove('active'));
+      document.getElementById('tab-btn-homeworks')?.classList.add('active');
+      if(this.homeAnnounUnsub){this.homeAnnounUnsub();this.homeAnnounUnsub=null}
+      if(this.homeImagesUnsub){this.homeImagesUnsub();this.homeImagesUnsub=null}
+      if(this.homeHomeworksUnsub){this.homeHomeworksUnsub();this.homeHomeworksUnsub=null}
+      const root=document.getElementById('home-tab-content');if(!root)return;
+      root.innerHTML='<div id="homework-list" class="os-homework-list"></div>';
+      let render=()=>renderMenu();
+      menuListeners.add(render);
+      this.homeHomeworksUnsub=()=>menuListeners.delete(render);
+      render();
+    };
+    menuWrapped=true;
+    app.__homeworkMenuKeepsExpired=true;
+  }
+
+  function installCore(){
+    if(coreInstalled || !window.app) return false;
+    try{db=getFirestore()}catch(e){return false}
+    app.deleteHomeworkRich=async function(id){
+      let data=records.get(id);
+      if(!data) return this.toast('Ödev bulunamadı.','error');
+      if(!canDelete(data)) return this.toast('Bu ödevi yalnızca yayınlayan öğretmen, okul idarecisi, admin veya developer silebilir.','error');
+      let confirmed=typeof this.customConfirm==='function' ? await this.customConfirm('Bu ödev kalıcı olarak silinsin mi?') : window.confirm('Bu ödev kalıcı olarak silinsin mi?');
+      if(!confirmed) return;
+      try{await deleteDoc(doc(db,'homeworks',id));this.toast('Ödev silindi.','success')}
+      catch(e){console.error(e);this.toast('Ödev silinemedi: '+(e?.code==='permission-denied'?'Firestore izni reddetti. Güncel firestore.rules dosyasını yayınlayın.':e.message),'error')}
+    };
+    wrapLegacyPublishers();
+    startSnapshot();
+    enhanceForms();renderHome();renderMenu();
+    let pending=false;
+    new MutationObserver(()=>{if(pending)return;pending=true;setTimeout(()=>{pending=false;startSnapshot();enhanceForms();renderHome()},40)}).observe(document.body,{childList:true,subtree:true});
+    setInterval(()=>{startSnapshot();renderHome();renderMenu()},60000);
+    coreInstalled=true;
+    return true;
+  }
+  function installAll(){installCore();wrapModernPublisher();wrapMenu()}
+  installAll();
+  let tries=0,timer=setInterval(()=>{installAll();if((coreInstalled&&modernWrapped&&menuWrapped)||++tries>1200)clearInterval(timer)},50);
+})();
+</script>
+<style>
+#os-teacher-hw-panel{margin:12px 0}
+#os-teacher-hw-panel button{cursor:pointer}
+.os-thw-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.os-thw-item{display:block;width:100%;text-align:left;margin:6px 0;padding:11px;background:var(--card);color:var(--text);border:1px solid rgba(128,140,160,.4);border-radius:8px;cursor:pointer}
+.os-thw-item small{display:block;opacity:.7;margin-top:3px}.os-thw-note{font-size:12px;opacity:.8;line-height:1.5}
+.os-thw-form label{display:block;margin:9px 0 4px;font-size:12px}.os-thw-form input,.os-thw-form textarea{display:block;width:100%;box-sizing:border-box}
+.os-thw-dialog{position:fixed;inset:0;z-index:30000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.65);padding:20px}
+.os-thw-dialog>div{background:var(--card);color:var(--text);padding:16px;border-radius:10px;width:min(100%,360px)}
+.os-thw-dialog button{width:100%;margin-top:5px}
+#os-modern-fields textarea{display:block;width:100%;box-sizing:border-box;min-height:75px}
+</style>
+<script type="module">
+import {getFirestore,collection,query,where,getDocs,doc,getDoc,setDoc,updateDoc,deleteDoc,serverTimestamp,Timestamp} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+(function(){
+ 'use strict';
+ let db=null;
+ const $=id=>document.getElementById(id), text=x=>String(x??'').trim();
+ const validStatus=['Yaptı','Geç teslim','Yapmadı','Eksik','Getirmedi'];
+ const school=()=>text(app.currentUser?.school), username=()=>text(app.currentUser?.username);
+ const cls=x=>{if(x&&typeof x==='object')x=String(x.grade||'')+'-'+String(x.section||'');return text(x).replace(/\s/g,'').replace('/','-').toUpperCase()};
+ const classParts=c=>{const m=/^(\d{1,2})-([A-ZÇĞİÖŞÜ0-9]+)$/.exec(cls(c));return m?[m[1],m[2]]:null};
+ function assigned(){let u=app.currentUser||{},a=[...(Array.isArray(u.homeroomClasses)?u.homeroomClasses:[]),...(Array.isArray(u.subjectClasses)?u.subjectClasses:[])];return [...new Set(a.map(cls).filter(x=>classParts(x)))].sort((a,b)=>a.localeCompare(b,'tr',{numeric:true}))}
+ function isTeacher(){return app.currentUser?.isTeacher===true&&!!username()&&!!school()}
+ function authorised(c){return isTeacher()&&assigned().includes(cls(c))}
+ const base=()=> $('os-teacher-hw-panel');
+ function node(tag,txt,cl){let n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cl)n.className=cl;return n}
+ function button(label,fn,cl='btn-main'){let b=node('button',label,cl);b.type='button';b.onclick=fn;return b}
+ function page(title,back){let root=base();if(!root)return null;root.dataset.thwToken=String((Number(root.dataset.thwToken)||0)+1);root.replaceChildren(node('h4',title));if(back)root.appendChild(button('Geri',back,'btn-danger'));return root}
+ function err(root,e){console.error(e);root.appendChild(node('p','İşlem tamamlanamadı: '+(e?.code==='permission-denied'?'Firestore izni reddetti; ödev kontrol kuralları yayınlanmalı.':e.message),'os-thw-note'))}
+ function assignedHomework(h,c){let parts=classParts(c);return h.school===school()&&h.sender===username()&&(h.targetType==='school-all'||(parts&&String(h.grade)===parts[0]&&cls('0-'+h.section).slice(2)===parts[1]))}
+ async function requireHomework(id,c){if(!authorised(c))throw Error('Bu sınıfa erişim yetkiniz yok.');let d=await getDoc(doc(db,'homeworks',id));if(!d.exists()||!assignedHomework(d.data(),c))throw Error('Bu ödev size veya seçili sınıfa ait değil.');return d.data()}
+ async function roster(c){let p=classParts(c);if(!p)throw Error('Sınıf bilgisi geçersiz.');let snap=await getDocs(query(collection(db,'users'),where('school','==',school()),where('grade','==',p[0]),where('section','==',p[1]))),rows=[];snap.forEach(d=>{let x=d.data();if(x.isTeacher!==true&&x.isMod!==true&&x.isAdmin!==true&&x.isDeveloper!==true&&x.isCounselor!==true)rows.push({id:d.id,name:text(x.adSoyad||x.name)||d.id})});return rows.sort((a,b)=>a.name.localeCompare(b.name,'tr'))}
+ const checksRef=(id,c)=>collection(db,'homeworks',id,'classChecks',cls(c),'students');
+ async function statuses(id,c){let snap=await getDocs(checksRef(id,c)),m=new Map();snap.forEach(d=>{let v=d.data().status;if(validStatus.includes(v))m.set(d.id,v)});return m}
+ function matchesThreshold(students,map){return students.length>0&&students.filter(s=>map.has(s.id)).length>=Math.ceil(students.length/3)}
+ const state={mode:'current',classId:'',homeworkId:'',students:[],marks:new Map(),homeworks:[]};
+ function classes(mode){if(!isTeacher())return app.toast('Bu bölüm öğretmenler içindir.','error');state.mode=mode;let root=page(mode==='history'?'Eski Kontroller':'Ödevler',()=>{base().replaceChildren();start()});if(!root)return;root.appendChild(node('p','Sınıf seçin.','os-thw-note'));let list=assigned();if(!list.length)root.appendChild(node('p','Hesabınıza atanmış sınıf bulunamadı.','os-thw-note'));list.forEach(c=>root.appendChild(button(c.replace('-','/'),()=>openClass(c),'os-thw-item')))}
+ async function openClass(c){if(!authorised(c))return app.toast('Bu sınıfa erişim yetkiniz yok.','error');state.classId=cls(c);let root=page(c.replace('-','/')+' · '+(state.mode==='history'?'Eski Kontroller':'Ödevler'),()=>classes(state.mode));if(!root)return;let token=root.dataset.thwToken;let loading=node('p','Ödevler yükleniyor...','os-thw-note');root.appendChild(loading);try{let snap=await getDocs(query(collection(db,'homeworks'),where('sender','==',username()))),items=[];snap.forEach(d=>{let h=d.data();if(assignedHomework(h,c))items.push({id:d.id,...h})});if(state.mode==='history'){let students=await roster(c);let maps=await Promise.all(items.map(x=>statuses(x.id,c)));items=items.filter((x,i)=>matchesThreshold(students,maps[i]))}if(base()!==root||root.dataset.thwToken!==token)return;loading.remove();state.homeworks=items;if(!items.length)root.appendChild(node('p',state.mode==='history'?'En az üçte biri kontrol edilmiş ödev yok.':'Bu sınıfa verdiğiniz ödev yok.','os-thw-note'));items.forEach(h=>root.appendChild(button(text(h.title)||'Ödev',()=>state.mode==='history'?openControl(h.id):details(h.id),'os-thw-item')))}catch(e){loading.remove();err(root,e)}}
+ async function details(id){let c=state.classId,root=page('Ödev',()=>openClass(c));if(!root)return;let token=root.dataset.thwToken;try{let h=await requireHomework(id,c);if(base()!==root||root.dataset.thwToken!==token)return;root.appendChild(node('h4',h.title||'Ödev'));root.appendChild(node('p',h.description||h.text||'','os-thw-note'));root.appendChild(button('Ödevi sil',()=>remove(id),'btn-danger'));root.appendChild(button('Kontrol yap',()=>openControl(id)));root.appendChild(button('Düzenle',()=>edit(id)))}catch(e){err(root,e)}}
+ async function remove(id){let c=state.classId;try{await requireHomework(id,c);let yes=await app.customConfirm('Bu ödev kalıcı olarak silinsin mi?');if(!yes)return;await requireHomework(id,c);let homework=await requireHomework(id,c);let affected=homework.targetType==='school-all'?assigned():[c];for(let targetClass of affected){let cs=await getDocs(checksRef(id,targetClass));for(let check of cs.docs)await deleteDoc(doc(db,'homeworks',id,'classChecks',cls(targetClass),'students',check.id))}await deleteDoc(doc(db,'homeworks',id));app.toast('Ödev silindi.','success');openClass(c)}catch(e){app.toast('Silinemedi: '+e.message,'error')}}
+ async function openControl(id){let c=state.classId,root=page('Ödev kontrolü · '+c.replace('-','/'),()=>state.mode==='history'?openClass(c):details(id));if(!root)return;let token=root.dataset.thwToken;let loading=node('p','Öğrenciler yükleniyor...','os-thw-note');root.appendChild(loading);try{let [h,students,marks]=await Promise.all([requireHomework(id,c),roster(c),statuses(id,c)]);if(base()!==root||root.dataset.thwToken!==token)return;loading.remove();state.homeworkId=id;state.students=students;state.marks=marks;root.appendChild(node('p',text(h.title),'os-thw-note'));if(!students.length)root.appendChild(node('p','Bu sınıfta kayıtlı öğrenci bulunamadı.','os-thw-note'));let count=students.filter(s=>marks.has(s.id)).length;root.appendChild(node('p',count+'/'+students.length+' öğrenci kontrol edildi. Eski kontrollere geçiş: en az '+Math.ceil(students.length/3)+' öğrenci.','os-thw-note'));students.forEach(s=>{let b=button('',()=>statusDialog(id,c,s),'os-thw-item');b.append(node('b',s.name),node('small',marks.get(s.id)||'Henüz işaretlenmedi'));root.appendChild(b)})}catch(e){loading.remove();err(root,e)}}
+ function statusDialog(id,c,student){let bg=node('div',null,'os-thw-dialog'),box=node('div');box.appendChild(node('b',student.name));validStatus.forEach(v=>box.appendChild(button(v,async()=>{try{await requireHomework(id,c);if(!state.students.some(x=>x.id===student.id))throw Error('Öğrenci bu sınıfta bulunamadı.');let p=classParts(c);await setDoc(doc(db,'homeworks',id,'classChecks',cls(c),'students',student.id),{status:v,student:student.id,teacher:username(),school:school(),grade:p[0],section:p[1],updatedAt:serverTimestamp()});bg.remove();await openControl(id)}catch(e){app.toast('Durum kaydedilemedi: '+e.message,'error')}},'os-thw-item')));box.appendChild(button('Vazgeç',()=>bg.remove(),'btn-danger'));bg.appendChild(box);document.body.appendChild(bg)}
+ const mediaBase='https://xsphzjkfyklnjkpspzrx.supabase.co',mediaBucket='okulumuz-files',mediaKey='sb_publishable_UlkIP5VCeDn4afvqPuAdJw_uwqEKz_c';
+ async function upload(file,type){if(!file)return null;let limit=type==='image'?8:20;if(file.size>limit*1024*1024)throw Error('Dosya en fazla '+limit+' MB olabilir.');let b=new Uint8Array(await file.slice(0,8).arrayBuffer()),png=b[0]===137&&b[1]===80&&b[2]===78&&b[3]===71&&b[4]===13&&b[5]===10&&b[6]===26&&b[7]===10,jpg=b[0]===255&&b[1]===216&&b[2]===255,pdf=b[0]===37&&b[1]===80&&b[2]===68&&b[3]===70&&b[4]===45;if(type==='image'&&!png&&!jpg)throw Error('Görsel PNG veya JPEG olmalı.');if(type==='pdf'&&!pdf)throw Error('Ek PDF olmalı.');let ext=png?'png':jpg?'jpg':'pdf',mime=png?'image/png':jpg?'image/jpeg':'application/pdf';if(!new RegExp('\\.'+(ext==='jpg'?'jpe?g':ext)+'$','i').test(file.name))throw Error('Dosya uzantısı içeriğiyle uyuşmuyor.');let safeSchool=school().toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'genel';let path=safeSchool+'/'+(type==='image'?'homepage':'ders-notlari')+'/'+crypto.randomUUID()+'.'+ext;let res=await fetch(mediaBase+'/storage/v1/object/'+mediaBucket+'/'+path,{method:'POST',headers:{apikey:mediaKey,Authorization:'Bearer '+mediaKey,'Content-Type':mime,'x-upsert':'false'},body:file});if(!res.ok)throw Error('Dosya yüklenemedi ('+res.status+').');return {url:mediaBase+'/storage/v1/object/public/'+mediaBucket+'/'+path,path,name:file.name.slice(0,160)}}
+ async function edit(id){let c=state.classId,root=page('Ödevi düzenle',()=>details(id));if(!root)return;let token=root.dataset.thwToken;try{let h=await requireHomework(id,c);if(base()!==root||root.dataset.thwToken!==token)return;let form=node('div',null,'os-thw-form');root.appendChild(form);
+  function field(label,id,type,value){let l=node('label',label);l.htmlFor=id;let e=node(type==='textarea'?'textarea':'input');e.id=id;if(type!=='textarea')e.type=type;if(value!=null)e.value=value;form.append(l,e);return e}
+  let title=field('Ödev başlığı','os-thw-title','text',h.title||''),description=field('Açıklama','os-thw-description','textarea',h.description||h.text||''),subject=field('Ders','os-thw-subject','text',h.subject||''),deadline=field('Son teslim tarihi','os-thw-deadline','datetime-local',text(h.deadline).slice(0,16));
+  if(h.imageUrl)form.appendChild(node('p','Mevcut görsel var. Yeni seçim yapmazsanız korunur.','os-thw-note'));let image=field('Yeni yan görsel (PNG/JPEG)','os-thw-image','file');image.accept='image/png,image/jpeg';let removeImage=field('Mevcut görseli kaldır','os-thw-remove-image','checkbox');
+  if(h.pdfUrl)form.appendChild(node('p','Mevcut PDF: '+(h.pdfName||'PDF')+'. Yeni seçim yapmazsanız korunur.','os-thw-note'));let pdf=field('Yeni PDF eki','os-thw-pdf','file');pdf.accept='application/pdf';let removePdf=field('Mevcut PDF ekini kaldır','os-thw-remove-pdf','checkbox');
+  form.appendChild(button('Kaydet',async()=>{if(!text(title.value)||!deadline.value)return app.toast('Başlık ve teslim tarihi zorunludur.','error');if((image.files[0]&&removeImage.checked)||(pdf.files[0]&&removePdf.checked))return app.toast('Aynı dosya için hem kaldır hem yeni dosya seçmeyin.','error');try{await requireHomework(id,c);let payload={title:text(title.value),description:text(description.value),subject:text(subject.value),deadline:deadline.value,deadlineAt:Timestamp.fromDate(new Date(deadline.value)),updatedAt:serverTimestamp()};let im=await upload(image.files[0],'image'),pd=await upload(pdf.files[0],'pdf');if(im)Object.assign(payload,{imageUrl:im.url,imagePath:im.path,imageName:im.name});else if(removeImage.checked)Object.assign(payload,{imageUrl:'',imagePath:'',imageName:''});if(pd)Object.assign(payload,{pdfUrl:pd.url,pdfPath:pd.path,pdfName:pd.name});else if(removePdf.checked)Object.assign(payload,{pdfUrl:'',pdfPath:'',pdfName:''});await requireHomework(id,c);await updateDoc(doc(db,'homeworks',id),payload);app.toast('Ödev güncellendi.','success');details(id)}catch(e){app.toast('Ödev güncellenemedi: '+e.message,'error')}}));
+ }catch(e){err(root,e)}}
+ function start(){let root=base();if(!root)return;root.replaceChildren(node('h4','Ödevler'),button('Ödevler',()=>classes('current')),button('Eski Kontroller',()=>classes('history')))}
+ function mount(){let main=$('main-content');if(!main||!isTeacher()||!main.querySelector('h3')?.textContent.includes('Öğretmen Paneli')||$('os-teacher-hw-launch'))return;let b=button('Ödevler',()=>{let p=base();if(!p){p=node('div',null);p.id='os-teacher-hw-panel';b.insertAdjacentElement('afterend',p)}if(p.hidden){p.hidden=false;start()}else if(!p.childNodes.length)start();else p.hidden=true});b.id='os-teacher-hw-launch';main.querySelector('h3').insertAdjacentElement('afterend',b)}
+ function mediaFields(){if(!app._modernTeacherContext||app._modernType!=='homework'||!$('os-modern-fields')||!$('os-pub-date')||$('os-hw-image'))return;let box=node('div',null,'os-homework-fields');box.dataset.homeworkFields='os-hw';let li=node('label','Yan görsel (PNG/JPEG, en fazla 8 MB)'),im=node('input');im.id='os-hw-image';im.type='file';im.accept='image/png,image/jpeg,.png,.jpg,.jpeg';li.htmlFor=im.id;let lp=node('label','PDF eki (en fazla 20 MB)'),pdf=node('input');pdf.id='os-hw-pdf';pdf.type='file';pdf.accept='application/pdf,.pdf';lp.htmlFor=pdf.id;box.append(li,im,lp,pdf);$('os-pub-date').insertAdjacentElement('afterend',box)}
+ function install(){if(!window.app||!app.renderTeacherPanel)return false;if(!db){try{db=getFirestore()}catch(e){return false}}mount();mediaFields();if(app.__homeworkModernMedia&&!app.__teacherHomeworkTargetsGuard){let oldPublish=app.publishModernContent,oldSchools=app.modernSchools;app.modernSchools=function(){if(this._modernTeacherContext)return [this.currentUser.school];return oldSchools.apply(this,arguments)};app.publishModernContent=function(){if(this._modernTeacherContext&&this._modernType==='homework'){if(!isTeacher())return this.toast('Yalnızca öğretmen yayınlayabilir.','error');let targets=this._modernClasses||[];if(!targets.length||targets.some(c=>!authorised(c)))return this.toast('Yalnızca atanmış sınıflarınızı seçin.','error')}return oldPublish.apply(this,arguments)};app.__teacherHomeworkTargetsGuard=true}return true}
+ let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;setTimeout(()=>{queued=false;install()},50)}).observe(document.body,{childList:true,subtree:true});install();let n=0,t=setInterval(()=>{install();if(window.app?.__teacherHomeworkTargetsGuard||++n>1200)clearInterval(t)},100);
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" integrity="sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js" integrity="sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3" crossorigin="anonymous"></script>
+<style>
+.os-qr-switch-box{margin-top:12px}.os-qr-hint{font-size:12px;line-height:1.5;color:#888}.os-qr-modal{position:fixed;inset:0;z-index:50000;background:rgba(0,0,0,.76);display:flex;align-items:center;justify-content:center;padding:16px}.os-qr-panel{width:min(100%,410px);max-height:92vh;overflow:auto;background:var(--card,#fff);color:var(--text,#222);border-radius:12px;padding:17px;box-sizing:border-box}.os-qr-panel button{margin-top:8px}.os-qr-panel input{width:100%;box-sizing:border-box}.os-qr-image{display:block;width:min(100%,300px);height:auto;margin:12px auto;background:white}.os-qr-video{display:block;width:100%;max-height:55vh;object-fit:contain;background:#111}.os-qr-status{font-size:12px;min-height:1.5em;color:#d63031;margin:6px 0}.os-qr-auth-button{margin-top:12px}
+</style>
+<script>
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id),storagePrefix='okulplus_qr_display_v1:',LOGO='data:image/png;base64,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';
+ let media=null,raf=0,scanner=null,closed=false,lastBad='';
+ const notify=(msg,type='error')=>{if(window.app?.toast)app.toast(msg,type);else alert(msg)};
+ function roleOf(u){if(u.isCounselor===true)return 'counselor';if(u.isAdmin===true||u.isDeveloper===true)return 'login';if(u.isMod===true)return 'manager';if(u.isTeacher===true)return 'teacher';return 'login'}
+ function eligible(){return !!(window.app?.currentUser?.username&&!app.parent)}
+ function enabled(){if(!eligible())return false;try{return localStorage.getItem(storagePrefix+app.currentUser.username)==='1'}catch(e){return false}}
+ function createButton(txt,fn,cls='btn-main'){let x=document.createElement('button');x.type='button';x.className=cls;x.textContent=txt;x.addEventListener('click',fn);return x}
+ function installSettings(){let pin=$('os-pin-settings');if(!pin||!eligible()||$('os-qr-switch-box'))return;let b=document.createElement('div');b.id='os-qr-switch-box';b.className='settings-section os-qr-switch-box';b.innerHTML='<div class="argon2-switch-wrap"><span style="font-size:14px;font-weight:600">Giriş QR</span><label class="argon2-switch"><input id="os-qr-toggle" type="checkbox"><span class="argon2-slider"></span></label></div><div class="os-qr-hint">Bu cihazdaki QR oluşturma seçeneğidir. Kapatmak daha önce kaydedilmiş QR’ı iptal etmez.</div><div id="os-qr-drawer" hidden></div>';pin.insertAdjacentElement('afterend',b);let toggle=$('os-qr-toggle'),drawer=$('os-qr-drawer');toggle.checked=enabled();drawer.hidden=!toggle.checked;drawer.appendChild(createButton('QR kodu göster',showGenerator));toggle.onchange=()=>{try{if(toggle.checked)localStorage.setItem(storagePrefix+app.currentUser.username,'1');else localStorage.removeItem(storagePrefix+app.currentUser.username);drawer.hidden=!toggle.checked}catch(e){toggle.checked=false;drawer.hidden=true;notify('Bu cihazda ayar kaydedilemedi.')}}}
+ function installAuth(){let f=$('login-fields');if(!f||$('os-camera-entry-v2'))return;let b=createButton('QR ile giriş',startScanner);b.id='os-camera-entry-v2';b.classList.add('os-qr-auth-button');let manager=f.querySelector('button[onclick*="manager"]');let row=manager?.parentElement;if(row&&row.parentElement===f)row.insertAdjacentElement('afterend',b);else f.appendChild(b)}
+ function modal(title){let bg=document.createElement('div');bg.className='os-qr-modal';bg.setAttribute('role','dialog');bg.setAttribute('aria-modal','true');let panel=document.createElement('div');panel.className='os-qr-panel';let h=document.createElement('h3');h.textContent=title;panel.appendChild(h);bg.appendChild(panel);document.body.appendChild(bg);return {bg,panel}}
+ function showGenerator(){if(!eligible()||!enabled())return;let user=String(app.currentUser.username||'').trim();if(!user||user.length>80)return notify('Kullanıcı adı QR için geçersiz.');let role=roleOf(app.currentUser),{bg,panel}=modal('Giriş QR');let info=document.createElement('p');info.className='os-qr-hint';info.textContent='QR şifrenizi veya 4 haneli kodunuzu içermez. Okul, e-posta ve personel kodları QR içinde okunabilir; PDF’yi başkalarıyla paylaşmayın.';panel.appendChild(info);let code=null,code2=null;if(role!=='login'){let label=document.createElement('label');label.textContent=role==='manager'?'İdareci kodu':role==='teacher'?'Öğretmen kodu':'Rehber öğretmen kodu';code=document.createElement('input');code.type='password';code.autocomplete='off';code.maxLength=80;code.placeholder=label.textContent;panel.append(label,code);if(role==='manager'){let label2=document.createElement('label');label2.textContent='2. idareci kodu';code2=document.createElement('input');code2.type='password';code2.autocomplete='off';code2.maxLength=80;code2.placeholder='2. idareci kodu';panel.append(label2,code2)}}let output=document.createElement('div');panel.appendChild(output);let message=document.createElement('div');message.className='os-qr-status';panel.appendChild(message);
+ function payload(){let c=code?code.value.trim():'',c2=code2?code2.value.trim():'';if(code&&!c)throw Error('Personel kodunu girin.');if(code2&&!c2)throw Error('İki idareci kodunu da girin.');if(c.length>80||c2.length>80)throw Error('Personel kodu çok uzun.');let e=String(app.currentUser?.email||'').trim(),school=String(app.currentUser?.school||'').trim();if(e.length>254||school.length>180)throw Error('Hesap bilgileri QR için çok uzun.');return JSON.stringify({app:'OKUL+-LOGIN',v:1,role,u:user,...(e?{e}:{}),...(school?{s:school}:{}),...(c?{c}:{}),...(c2?{c2}:{})})}
+ async function make(){let v=payload();let canvas=await buildQR(v);output.replaceChildren(canvas);return canvas}
+ panel.appendChild(createButton('QR göster',async()=>{try{message.textContent='';await make()}catch(e){message.textContent=e.message||'QR oluşturulamadı.'}}));panel.appendChild(createButton('QR indir (PDF)',async()=>{try{message.textContent='';let canvas=await make();if(!window.jspdf?.jsPDF)throw Error('PDF oluşturma bileşeni yüklenemedi.');let pdf=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'}),title=document.createElement('canvas');title.width=1000;title.height=100;let ctx=title.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,title.width,title.height);ctx.fillStyle='black';ctx.font='bold 58px sans-serif';ctx.textAlign='center';ctx.fillText('OKUL+ Giriş QR',500,68);pdf.addImage(title.toDataURL('image/png'),'PNG',25,28,160,16);pdf.addImage(canvas.toDataURL('image/png'),'PNG',30,58,150,150);pdf.save('OKUL-plus-giris-QR.pdf')}catch(e){message.textContent=e.message||'PDF oluşturulamadı.'}}));panel.appendChild(createButton('Kapat',()=>{if(code)code.value='';if(code2)code2.value='';bg.remove()},'btn-danger'))}
+ async function buildQR(data){if(typeof qrcode!=='function')throw Error('QR bileşeni yüklenemedi.');qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];let qr=qrcode(0,'H');qr.addData(data);qr.make();let n=qr.getModuleCount(),quiet=4,unit=10,size=(n+quiet*2)*unit,canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;canvas.className='os-qr-image';let ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);ctx.fillStyle='#000';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.isDark(y,x))ctx.fillRect((x+quiet)*unit,(y+quiet)*unit,unit,unit);let image=new Image();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(Error('Uygulama logosu açılamadı.'));image.src=LOGO});let cover=Math.min(Math.floor(n*.075),5)*unit;if(cover>=unit*2){let start=Math.floor((size-cover)/2);ctx.fillStyle='#fff';ctx.fillRect(start,start,cover,cover);ctx.drawImage(image,start,start,cover,cover)}return canvas}
+ function cleanPayload(raw){if(typeof raw!=='string'||raw.length>1000)throw Error('Yanlış QR');let p;try{p=JSON.parse(raw)}catch(e){throw Error('Yanlış QR')}if(!p||typeof p!=='object'||Array.isArray(p)||p.app!=='OKUL+-LOGIN'||p.v!==1||!['login','teacher','manager','counselor'].includes(p.role)||typeof p.u!=='string'||!p.u.trim()||p.u.length>80||Object.keys(p).some(x=>!['app','v','role','u','c','c2','e','s'].includes(x))||('c'in p&&(typeof p.c!=='string'||p.c.length>80))||(p.role!=='login'&&!p.c?.trim())||('e'in p&&(typeof p.e!=='string'||p.e.length>254))||('s'in p&&(typeof p.s!=='string'||p.s.length>180))||(p.role==='login'&&'c'in p)||('c2'in p&&(p.role!=='manager'||typeof p.c2!=='string'||!p.c2.trim()||p.c2.length>80)))throw Error('Yanlış QR');return p}
+ function apply(p){if(!window.app||typeof app.toggleAuth!=='function')throw Error('Giriş ekranı henüz hazır değil.');try{sessionStorage.removeItem('os_pin_ok_'+p.u.toLocaleLowerCase('tr-TR'))}catch(e){}if(p.role==='counselor'){if(typeof app.openCounselorAuth!=='function')throw Error('Rehber öğretmen girişi hazır değil.');app.openCounselorAuth('login');if(!$('coun-login-user')||!$('coun-login-code'))throw Error('Giriş formu açılamadı.');$('coun-login-user').value=p.u;$('coun-login-code').value=p.c;$('coun-login-pass').value='';$('coun-login-pass').focus();return}app.toggleAuth(p.role==='login'?'login':p.role);if(p.role==='login'){if(!$('login-user')||!$('login-pass'))throw Error('Giriş formu açılamadı.');$('login-user').value=p.u;$('login-pass').value='';$('login-pass').focus()}else{if(!$('staff-user')||!$('staff-code1')||!$('staff-pass'))throw Error('Giriş formu açılamadı.');$('staff-user').value=p.u;$('staff-code1').value=p.c;if($('staff-email'))$('staff-email').value=p.e||'';let sch=$('staff-school');if(sch&&p.s&&[...sch.options].some(o=>o.value===p.s))sch.value=p.s;$('staff-pass').value='';if($('staff-code2'))$('staff-code2').value=p.role==='manager'?(p.c2||''):'';$('staff-pass').focus()}}
+ function stopScanner(){closed=true;if(raf)cancelAnimationFrame(raf);raf=0;if(media){media.getTracks().forEach(t=>t.stop());media=null}scanner?.remove();scanner=null}
+ async function startScanner(){if(scanner)return;if(!navigator.mediaDevices?.getUserMedia)return notify('Kamera kullanılamıyor. HTTPS bağlantısı ve kamera izni gerekli.');if(typeof jsQR!=='function')return notify('QR okuyucu yüklenemedi.');closed=false;lastBad='';let {bg,panel}=modal('QR ile giriş');scanner=bg;let note=document.createElement('p');note.className='os-qr-hint';note.textContent='Kamera izni istenecek. Görüntü kaydedilmez veya gönderilmez.';let video=document.createElement('video');video.className='os-qr-video';video.setAttribute('playsinline','');video.muted=true;let status=document.createElement('p');status.className='os-qr-status';panel.append(note,video,status,createButton('İptal',stopScanner,'btn-danger'));try{let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}})}catch(e){if(e?.name==='NotFoundError'||e?.name==='OverconstrainedError')stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});else throw e}if(closed){stream.getTracks().forEach(t=>t.stop());return}media=stream;video.srcObject=stream;await video.play();let canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});function tick(){if(closed)return;if(video.readyState>=2&&video.videoWidth&&video.videoHeight){let scale=Math.min(1,900/video.videoWidth),w=Math.max(1,Math.round(video.videoWidth*scale)),h=Math.max(1,Math.round(video.videoHeight*scale));canvas.width=w;canvas.height=h;ctx.drawImage(video,0,0,w,h);let frame=ctx.getImageData(0,0,w,h),found=jsQR(frame.data,w,h,{inversionAttempts:'attemptBoth'});if(found){try{let p=cleanPayload(found.data);stopScanner();apply(p);notify('QR okundu. Şifrenizi girin.','success');return}catch(e){if(closed){notify(e.message||'Giriş ekranı açılamadı.');return}if(lastBad!==found.data){lastBad=found.data;status.textContent='Yanlış QR'}}}}raf=requestAnimationFrame(tick)}raf=requestAnimationFrame(tick)}catch(e){stopScanner();notify(e?.name==='NotAllowedError'?'Kamera izni verilmedi.':'Kamera açılamadı: '+(e.message||'cihaz desteklemiyor.'))}}
+ function mount(){installAuth();installSettings();if(scanner&&(!$('auth-screen')||$('auth-screen').classList.contains('hidden')))stopScanner()}
+ let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;setTimeout(()=>{pending=false;mount()},50)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',()=>{if(document.hidden&&scanner)stopScanner()});window.addEventListener('pagehide',stopScanner);mount();
+})();
+</script>
+
 </body>
 </html>
